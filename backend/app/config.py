@@ -1,0 +1,49 @@
+"""Application configuration loaded from environment variables.
+
+Why it exists: Centralizes database URLs, LLM settings, CORS origins, and
+simulator parameters in one typed Pydantic Settings object so no secret or
+environment-specific value is hardcoded across modules.
+"""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    database_url: str = "sqlite:///./twiggy_dev.db"
+    llm_api_key: str = ""
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_model: str = "llama-3.3-70b-versatile"
+
+    app_env: str = "development"
+    cors_origins: str = "http://localhost:3000"
+    log_level: str = "INFO"
+
+    sim_speed: float = 1.0
+    token_expiry_days: int = 30
+
+    @property
+    def normalized_database_url(self) -> str:
+        """Ensure Postgres URLs use the psycopg3 SQLAlchemy dialect."""
+        url = self.database_url.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://") and "+psycopg" not in url:
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
