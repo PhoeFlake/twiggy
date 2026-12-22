@@ -1,0 +1,35 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+web/.next/
+web/out/
+.vercel/
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/
+
+# Raw zip archive (extracted data is in data/twiggy_genie_v1/)
+*.zip
+
+# Local test SQLite DBs if any
+*.db
+*.sqlite3
