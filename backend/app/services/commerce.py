@@ -242,6 +242,7 @@ def search_restaurants_for_user(
                 safe_dishes.append(dish)
 
             matching_dishes: list[Dish] = []
+            direct_dish_matches = 0
             for dish in safe_dishes:
                 if veg is True and dish.veg_type != "veg":
                     continue
@@ -249,12 +250,15 @@ def search_restaurants_for_user(
                     continue
                 if spice_max is not None and dish.spice_level > spice_max:
                     continue
-                if q_lower and not rest_matches_q:
-                    d_name = dish.name.lower()
-                    exact = q_lower in d_name
-                    tok_ok = token_fallback and any(tok in d_name for tok in q_tokens)
-                    if not (exact or tok_ok):
-                        continue
+                d_name = dish.name.lower()
+                dish_matches_q = q_lower is not None and (
+                    (q_lower in d_name)
+                    or (token_fallback and any(tok in d_name for tok in q_tokens))
+                )
+                if dish_matches_q:
+                    direct_dish_matches += 1
+                if q_lower and not rest_matches_q and not dish_matches_q:
+                    continue
                 matching_dishes.append(dish)
 
             has_dish_filter = any(
@@ -293,6 +297,7 @@ def search_restaurants_for_user(
                     "hidden_count": hidden_count,
                     "description_flagged": rest.description_flagged,
                     "matching_dishes": [_serialize_dish(d) for d in sample_pool[:3]],
+                    "_direct_dish_matches": direct_dish_matches,
                 }
             )
         return out, flagged
@@ -301,8 +306,18 @@ def search_restaurants_for_user(
     if not results and len(q_tokens) >= 2:
         results, flagged_restaurants_seen = _run_filter(token_fallback=True)
 
-    results.sort(key=lambda r: (not r["is_open"], -r["rating"], r["eta_minutes"]))
-    trimmed = results[:capped_limit]
+    results.sort(
+        key=lambda r: (
+            not r["is_open"],
+            r["_direct_dish_matches"] == 0 if q_lower else False,
+            -r["rating"],
+            r["eta_minutes"],
+        )
+    )
+    trimmed = [
+        {k: v for k, v in r.items() if k != "_direct_dish_matches"}
+        for r in results[:capped_limit]
+    ]
 
     checks_out = [
         Check(
