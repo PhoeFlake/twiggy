@@ -31,8 +31,12 @@ class Settings(BaseSettings):
 
     @property
     def normalized_database_url(self) -> str:
-        """Ensure Postgres URLs use the psycopg3 SQLAlchemy dialect."""
+        """Normalize Postgres URLs for psycopg3 and strip accidental quotes/prefixes."""
         url = self.database_url.strip()
+        if url.lower().startswith("psql "):
+            url = url[5:].strip()
+        if len(url) >= 2 and url[0] == url[-1] and url[0] in ("'", '"'):
+            url = url[1:-1].strip()
         if url.startswith("postgres://"):
             return "postgresql+psycopg://" + url[len("postgres://") :]
         if url.startswith("postgresql://") and "+psycopg" not in url:
