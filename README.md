@@ -16,8 +16,8 @@ Order food across 6 Indian cities (**Bengaluru, Mumbai, Delhi, Hyderabad, Chenna
 
 ## Live URLs
 
-- **Backend API & Docs**: `https://<your-render-service>.onrender.com/docs`
-- **Remote MCP Endpoint**: `https://<your-render-service>.onrender.com/mcp`
+- **Backend API & Docs**: `https://twiggy-noe8.onrender.com/docs`
+- **Remote MCP Endpoint**: `https://twiggy-noe8.onrender.com/mcp`
 - **Genie Web App**: `https://<your-vercel-project>.vercel.app`
 
 *(Replace with your live Render & Vercel URLs after deploying via the steps below.)*
@@ -27,7 +27,7 @@ Order food across 6 Indian cities (**Bengaluru, Mumbai, Delhi, Hyderabad, Chenna
 ## Get a Test Bearer Token (`/api/eval/token`)
 
 ```bash
-curl -s -X POST "https://<your-render-service>.onrender.com/api/eval/token" \
+curl -s -X POST "https://twiggy-noe8.onrender.com/api/eval/token" \
   -H "Content-Type: application/json" \
   -d '{
     "diet": "veg",
@@ -48,7 +48,7 @@ Returns `{"token": "..."}` for a fresh isolated user with that profile and a def
 npx @modelcontextprotocol/inspector
 ```
 - **Transport**: Streamable HTTP
-- **URL**: `https://<your-render-service>.onrender.com/mcp` (or `http://localhost:8000/mcp`)
+- **URL**: `https://twiggy-noe8.onrender.com/mcp` (or `http://localhost:8000/mcp`)
 - **Headers**: `Authorization: Bearer <YOUR_TOKEN>`
 
 ### 2. Cursor (`~/.cursor/mcp.json`)
@@ -56,7 +56,7 @@ npx @modelcontextprotocol/inspector
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "https://<your-render-service>.onrender.com/mcp",
+      "url": "https://twiggy-noe8.onrender.com/mcp",
       "headers": {
         "Authorization": "Bearer <YOUR_TOKEN>"
       }
@@ -74,7 +74,7 @@ npx @modelcontextprotocol/inspector
       "args": [
         "-y",
         "mcp-remote",
-        "https://<your-render-service>.onrender.com/mcp",
+        "https://twiggy-noe8.onrender.com/mcp",
         "--header",
         "Authorization:Bearer <YOUR_TOKEN>"
       ]
@@ -162,7 +162,7 @@ See [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) for the Case 5 failure root cause
 
 ### Frontend on Vercel (Free Tier)
 1. Import `https://github.com/PhoeFlake/twiggy` on Vercel with Root Directory set to `web`.
-2. Add environment variable `NEXT_PUBLIC_API_URL=https://<your-render-service>.onrender.com`.
+2. Add environment variable `NEXT_PUBLIC_API_URL=https://twiggy-noe8.onrender.com`.
 3. Deploy.
 
 ---
