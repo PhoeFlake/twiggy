@@ -281,7 +281,7 @@ export default function HomePage() {
           {loadingRestaurants ? (
             <SkeletonCard rows={3} />
           ) : error ? (
-            <ErrorBanner message="Could not load restaurants. Make sure the backend is running." />
+            <ErrorBanner message="Could not load restaurants right now. Please try again." />
           ) : !data || data.restaurants.length === 0 ? (
             <EmptyState
               title="No safe matches found"

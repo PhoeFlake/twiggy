@@ -51,15 +51,15 @@ export default function LoginPage() {
         router.push("/account?onboarding=1");
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Unable to authenticate. Check backend.");
+      setError(err instanceof ApiError ? err.message : "Unable to sign in right now. Please try again.");
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <main className="min-h-screen bg-[var(--bg)] pb-10">
-      <div className="mx-auto max-w-[430px] px-4 pt-4">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 py-8">
+      <div className="w-full max-w-[430px]">
         {/* Bright orange brand header */}
         <section className="overflow-hidden rounded-[22px] bg-[var(--orange)] p-5 text-[var(--ink)] shadow-sm">
           <div className="flex items-center justify-between">
