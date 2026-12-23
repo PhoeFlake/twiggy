@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.neon
 
 # Python
 __pycache__/
@@ -33,3 +34,4 @@ web/out/
 # Local test SQLite DBs if any
 *.db
 *.sqlite3
+.neon

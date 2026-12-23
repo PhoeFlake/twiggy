@@ -2,7 +2,8 @@
 
 Why it exists: Loads the 120 restaurants and 3,000 dishes from JSON into
 Postgres/SQLite, preserves original IDs verbatim, derives `image_key` values,
-and flags suspected prompt injections in `description_flagged`.
+and flags suspected prompt injections in `description_flagged`. Uses bulk
+`ON CONFLICT DO UPDATE` on Postgres so container startup completes in <1s.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
@@ -30,51 +32,85 @@ def seed_database(db: Session, data_dir: Path = DEFAULT_DATA_DIR) -> tuple[int, 
 
     cuisine_by_rest: dict[str, str] = {}
     flagged_count = 0
+    rest_rows: list[dict] = []
 
     for item in restaurants_raw:
         flagged = detect_prompt_injection(item.get("description"))
         if flagged:
             flagged_count += 1
         cuisine_by_rest[item["id"]] = item["cuisine"]
-        rest = Restaurant(
-            id=item["id"],
-            name=item["name"],
-            city=item["city"],
-            cuisine=item["cuisine"],
-            description=item["description"],
-            description_flagged=flagged,
-            lat=float(item["lat"]),
-            lng=float(item["lng"]),
-            rating=float(item["rating"]),
-            open_hours=item["open_hours"],
-            is_open=bool(item["is_open"]),
-            price_band=int(item["price_band"]),
-            image_key=derive_restaurant_image_key(item["cuisine"]),
+        rest_rows.append(
+            {
+                "id": item["id"],
+                "name": item["name"],
+                "city": item["city"],
+                "cuisine": item["cuisine"],
+                "description": item["description"],
+                "description_flagged": flagged,
+                "lat": float(item["lat"]),
+                "lng": float(item["lng"]),
+                "rating": float(item["rating"]),
+                "open_hours": item["open_hours"],
+                "is_open": bool(item["is_open"]),
+                "price_band": int(item["price_band"]),
+                "image_key": derive_restaurant_image_key(item["cuisine"]),
+            }
         )
-        db.merge(rest)
 
-    db.flush()
-
+    dish_rows: list[dict] = []
     for item in dishes_raw:
         cuisine = cuisine_by_rest.get(item["restaurant_id"], "indian")
-        dish = Dish(
-            id=item["id"],
-            restaurant_id=item["restaurant_id"],
-            name=item["name"],
-            veg_type=item["veg_type"],
-            jain_friendly=bool(item["jain_friendly"]),
-            spice_level=int(item["spice_level"]),
-            allergens=item["allergens"],
-            price=int(item["price"]),
-            prep_minutes=int(item["prep_minutes"]),
-            rating=float(item["rating"]),
-            is_available=True,
-            image_key=derive_dish_image_key(item["name"], cuisine),
+        dish_rows.append(
+            {
+                "id": item["id"],
+                "restaurant_id": item["restaurant_id"],
+                "name": item["name"],
+                "veg_type": item["veg_type"],
+                "jain_friendly": bool(item["jain_friendly"]),
+                "spice_level": int(item["spice_level"]),
+                "allergens": item["allergens"],
+                "price": int(item["price"]),
+                "prep_minutes": int(item["prep_minutes"]),
+                "rating": float(item["rating"]),
+                "is_available": True,
+                "image_key": derive_dish_image_key(item["name"], cuisine),
+            }
         )
-        db.merge(dish)
+
+    dialect = db.bind.dialect.name if db.bind is not None else ""
+    if dialect == "postgresql":
+        r_stmt = pg_insert(Restaurant).values(rest_rows)
+        r_stmt = r_stmt.on_conflict_do_update(
+            index_elements=[Restaurant.id],
+            set_={
+                col: getattr(r_stmt.excluded, col)
+                for col in rest_rows[0]
+                if col != "id"
+            },
+        )
+        db.execute(r_stmt)
+
+        for i in range(0, len(dish_rows), 500):
+            chunk = dish_rows[i : i + 500]
+            d_stmt = pg_insert(Dish).values(chunk)
+            d_stmt = d_stmt.on_conflict_do_update(
+                index_elements=[Dish.id],
+                set_={
+                    col: getattr(d_stmt.excluded, col)
+                    for col in chunk[0]
+                    if col != "id"
+                },
+            )
+            db.execute(d_stmt)
+    else:
+        for row in rest_rows:
+            db.merge(Restaurant(**row))
+        db.flush()
+        for row in dish_rows:
+            db.merge(Dish(**row))
 
     db.commit()
-    return len(restaurants_raw), len(dishes_raw), flagged_count
+    return len(rest_rows), len(dish_rows), flagged_count
 
 
 if __name__ == "__main__":
