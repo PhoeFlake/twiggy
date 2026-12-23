@@ -1,0 +1,235 @@
+/**
+ * Screen 6: Restaurant Menu screen.
+ * Why it exists: Displays the honey restaurant header, quick filter chips,
+ * personalised safe dishes with live cart steppers, and a separate coral
+ * "Not shown as safe" section explaining blocked dishes with no Add button.
+ */
+
+"use client";
+
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Clock, Star } from "lucide-react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { AppShell } from "@/components/AppShell";
+import { ImageSlot } from "@/components/ImageSlot";
+import { EmptyState, ErrorBanner, SkeletonCard } from "@/components/Indicators";
+import { DishRow } from "@/components/RestaurantCard";
+import { ApiError, api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+
+export default function RestaurantMenuPage() {
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { user, isLoading } = useAuth();
+
+  const [vegChip, setVegChip] = useState(false);
+  const [spicyChip, setSpicyChip] = useState(false);
+  const [under300, setUnder300] = useState(false);
+  const [cartError, setCartError] = useState<string | null>(null);
+  const [replacePrompt, setReplacePrompt] = useState<{ dishId: string; qty: number } | null>(null);
+
+  useEffect(() => {
+    if (!isLoading && !user) router.replace("/login");
+  }, [user, isLoading, router]);
+
+  const { data: menu, isLoading: loadingMenu } = useQuery({
+    queryKey: ["menu", params.id],
+    queryFn: () => api.getMenu(params.id),
+    enabled: Boolean(user && params.id),
+  });
+
+  const { data: cart } = useQuery({
+    queryKey: ["cart"],
+    queryFn: () => api.getCart(),
+    enabled: Boolean(user),
+  });
+
+  const qtyByDish = new Map((cart?.items ?? []).map((i) => [i.dish_id, i.quantity]));
+
+  const handleSetQty = async (dishId: string, quantity: number, clearExisting = false) => {
+    setCartError(null);
+    setReplacePrompt(null);
+    try {
+      const updated = await api.updateCartItem({
+        dish_id: dishId,
+        quantity,
+        clear_existing: clearExisting,
+      });
+      queryClient.setQueryData(["cart"], updated);
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "CART_OTHER_RESTAURANT") {
+        setReplacePrompt({ dishId, qty: quantity });
+      } else {
+        setCartError(err instanceof ApiError ? err.message : "Could not update cart.");
+      }
+    }
+  };
+
+  if (isLoading || loadingMenu || !menu) {
+    return (
+      <AppShell>
+        <SkeletonCard rows={4} />
+      </AppShell>
+    );
+  }
+
+  const { restaurant } = menu;
+  const filteredSafe = menu.safe_dishes.filter((d) => {
+    if (vegChip && d.veg_type !== "veg") return false;
+    if (spicyChip && d.spice_level < 3) return false;
+    if (under300 && d.price > 300) return false;
+    return true;
+  });
+
+  return (
+    <AppShell>
+      {/* Honey restaurant header */}
+      <section className="overflow-hidden rounded-[22px] bg-[var(--honey)] p-4 text-[var(--ink)] shadow-sm">
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/80 text-[var(--ink)]"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+              restaurant.is_open
+                ? "bg-[var(--sage-soft)] text-[var(--ink)]"
+                : "bg-[var(--coral)] text-[var(--coral-ink)]"
+            }`}
+          >
+            {restaurant.is_open ? "Open now" : "Closed"}
+          </span>
+        </div>
+
+        <div className="mt-3 flex gap-3.5">
+          <ImageSlot
+            imageKey={restaurant.image_key}
+            label={restaurant.name}
+            className="h-24 w-24 shrink-0 rounded-[18px]"
+            sizes="96px"
+          />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-extrabold leading-tight">{restaurant.name}</h1>
+            <p className="mt-0.5 text-xs font-semibold text-[var(--ink)]/80">
+              {restaurant.cuisine} • {restaurant.open_hours}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2 text-xs font-extrabold">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1">
+                <Star className="h-3.5 w-3.5 fill-[var(--star)] text-[var(--star)]" />
+                {restaurant.rating.toFixed(1)}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1">
+                <Clock className="h-3.5 w-3.5" />
+                {restaurant.eta_minutes} min
+              </span>
+              <span className="rounded-full bg-white/70 px-2.5 py-1">
+                ₹{restaurant.delivery_fee} fee
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {!restaurant.is_open ? (
+        <div className="mt-3">
+          <ErrorBanner message="This restaurant is currently closed and cannot take orders." />
+        </div>
+      ) : null}
+
+      {cartError ? (
+        <div className="mt-3">
+          <ErrorBanner message={cartError} />
+        </div>
+      ) : null}
+
+      {replacePrompt ? (
+        <div className="mt-3 rounded-[18px] bg-[var(--honey)] p-4 text-xs text-[var(--ink)]">
+          <p className="font-extrabold">Your cart has items from another restaurant.</p>
+          <div className="mt-2.5 flex gap-2">
+            <button
+              type="button"
+              onClick={() => handleSetQty(replacePrompt.dishId, replacePrompt.qty, true)}
+              className="min-h-[40px] rounded-full bg-[var(--rust)] px-4 font-extrabold text-white"
+            >
+              Replace cart
+            </button>
+            <button
+              type="button"
+              onClick={() => setReplacePrompt(null)}
+              className="min-h-[40px] rounded-full bg-white px-4 font-extrabold text-[var(--ink)]"
+            >
+              Keep current
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Menu filter chips */}
+      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        {[
+          { label: "Veg only", active: vegChip, toggle: () => setVegChip((v) => !v) },
+          { label: "Spicy", active: spicyChip, toggle: () => setSpicyChip((v) => !v) },
+          { label: "Under ₹300", active: under300, toggle: () => setUnder300((v) => !v) },
+        ].map((chip) => (
+          <button
+            key={chip.label}
+            type="button"
+            onClick={chip.toggle}
+            className={`min-h-[38px] shrink-0 rounded-full px-4 text-xs font-extrabold ${
+              chip.active
+                ? "bg-[var(--orange)] text-[var(--ink)]"
+                : "bg-[var(--peach)] text-[var(--ink)]"
+            }`}
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Safe dishes */}
+      <section className="mt-4 space-y-3">
+        <h2 className="text-sm font-extrabold text-[var(--ink)]">
+          Safe for your profile ({filteredSafe.length})
+        </h2>
+        {filteredSafe.length === 0 ? (
+          <EmptyState
+            title="No dishes match these filters"
+            subtitle="Clear a chip above or browse another restaurant."
+          />
+        ) : (
+          filteredSafe.map((dish) => (
+            <DishRow
+              key={dish.id}
+              dish={dish}
+              quantity={qtyByDish.get(dish.id) ?? 0}
+              disabled={!restaurant.is_open}
+              onSetQuantity={(q) => handleSetQty(dish.id, q)}
+            />
+          ))
+        )}
+      </section>
+
+      {/* Unavailable / blocked dishes */}
+      {menu.unavailable_for_you.length > 0 ? (
+        <section className="mt-6 space-y-3">
+          <h2 className="text-sm font-extrabold text-[var(--coral-ink)]">
+            Not shown as safe ({menu.unavailable_for_you.length})
+          </h2>
+          {menu.unavailable_for_you.map((dish) => (
+            <DishRow
+              key={dish.id}
+              dish={dish}
+              quantity={0}
+              blockedReason={dish.reason || dish.reason_codes?.join(", ")}
+            />
+          ))}
+        </section>
+      ) : null}
+    </AppShell>
+  );
+}

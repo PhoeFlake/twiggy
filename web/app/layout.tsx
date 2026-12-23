@@ -1,0 +1,33 @@
+/**
+ * Root Next.js App Router layout loading Poppins (400, 600, 800) and Providers.
+ * Why it exists: Applies the brand typography, cream background, and auth/query
+ * providers globally across all 12 screens.
+ */
+
+import type { Metadata } from "next";
+import { Poppins } from "next/font/google";
+import { Providers } from "@/lib/auth";
+import "./globals.css";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "600", "800"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "Twiggy Genie — Food Delivery with Safe AI Ordering",
+  description:
+    "Order food across 6 Indian cities with verified diet, allergen, and budget guardrails powered by MCP.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={poppins.variable}>
+      <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}

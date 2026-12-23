@@ -1,0 +1,58 @@
+/* Global design tokens and base styles for Twiggy Genie.
+ * Why it exists: Defines the exact warm cream/rust/orange/honey/sage/coral
+ * palette from Section 11.2, accessible contrast, and reduced-motion rules.
+ */
+
+@import "tailwindcss";
+
+:root {
+  --bg: #FFF7EC;
+  --surface: #FFFFFF;
+  --ink: #2A2118;
+  --ink-2: #5A4D40;
+  --rust: #BE3F0B;
+  --orange: #F58A23;
+  --orange-txt: #E8590C;
+  --honey: #FFC043;
+  --star: #E08A00;
+  --sage: #9BD16B;
+  --sage-soft: #B7E08F;
+  --coral: #FF9C8A;
+  --coral-ink: #7A2E24;
+  --peach: #FFE0B8;
+  --veg: #2E7D32;
+  --nonveg: #B42318;
+  --spice: #E8832A;
+  --error: #B3261E;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+a,
+input,
+select {
+  font-family: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
