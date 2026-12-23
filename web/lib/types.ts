@@ -199,3 +199,53 @@ export interface ApprovalRequiredPayload {
   high_value_prompted?: boolean;
   ack_code?: string | null;
 }
+
+export interface TimeSuggestionsResponse {
+  slot: string;
+  headline: string;
+  city: string;
+  suggestions: {
+    dish_id: string;
+    dish_name: string;
+    price: number;
+    veg_type: "veg" | "egg" | "nonveg";
+    spice_level: number;
+    image_key: string;
+    restaurant_id: string;
+    restaurant_name: string;
+    cuisine: string;
+  }[];
+}
+
+export interface GroupOrderView {
+  code: string;
+  title: string;
+  is_closed: boolean;
+  restaurant: {
+    id: string;
+    name: string;
+    city: string;
+    cuisine: string;
+    is_open: boolean;
+    image_key: string;
+  };
+  host_rules: { diet: string; allergens: string[] };
+  items: {
+    id: string;
+    participant_name: string;
+    dish_id: string;
+    dish_name: string;
+    quantity: number;
+    unit_price: number;
+    line_total: number;
+  }[];
+  item_total: number;
+  safe_menu: {
+    id: string;
+    name: string;
+    price: number;
+    veg_type: "veg" | "egg" | "nonveg";
+    spice_level: number;
+    image_key: string;
+  }[];
+}

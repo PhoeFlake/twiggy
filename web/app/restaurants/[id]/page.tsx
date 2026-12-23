@@ -8,7 +8,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Clock, Star } from "lucide-react";
+import { ArrowLeft, Clock, Star, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -130,6 +130,22 @@ export default function RestaurantMenuPage() {
               <span className="rounded-full bg-white/70 px-2.5 py-1">
                 ₹{restaurant.delivery_fee} fee
               </span>
+              {restaurant.is_open ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const g = await api.createGroupOrder({
+                      restaurant_id: restaurant.id,
+                      title: `${restaurant.name} Group`,
+                    });
+                    router.push(`/group/${g.code}`);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full bg-[var(--ink)] px-3 py-1 text-white"
+                >
+                  <Users className="h-3.5 w-3.5 text-[var(--honey)]" />
+                  Group order
+                </button>
+              ) : null}
             </div>
           </div>
         </div>

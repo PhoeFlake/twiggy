@@ -59,6 +59,12 @@ export default function HomePage() {
     enabled: Boolean(user),
   });
 
+  const { data: timeSuggestions } = useQuery({
+    queryKey: ["time-suggestions", user?.profile.city],
+    queryFn: () => api.getTimeSuggestions(),
+    enabled: Boolean(user),
+  });
+
   if (isLoading || !user) {
     return (
       <AppShell>
@@ -227,6 +233,36 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
+      {/* Time-of-day safe suggestions */}
+      {timeSuggestions && timeSuggestions.suggestions.length > 0 ? (
+        <section className="mt-5">
+          <h2 className="text-base font-extrabold text-[var(--ink)]">
+            {timeSuggestions.headline}
+          </h2>
+          <div className="mt-2.5 flex gap-3 overflow-x-auto pb-1">
+            {timeSuggestions.suggestions.map((s) => (
+              <Link
+                key={s.dish_id}
+                href={`/restaurants/${s.restaurant_id}`}
+                className="flex w-48 shrink-0 items-center gap-2.5 rounded-[18px] bg-white p-2.5 shadow-sm"
+              >
+                <ImageSlot
+                  imageKey={s.image_key}
+                  label={s.dish_name}
+                  className="h-14 w-14 shrink-0 rounded-[12px]"
+                  sizes="56px"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-extrabold text-[var(--ink)]">{s.dish_name}</p>
+                  <p className="truncate text-[11px] text-[var(--ink-2)]">{s.restaurant_name}</p>
+                  <p className="mt-0.5 text-xs font-extrabold text-[var(--rust)]">₹{s.price}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* Popular near you */}
       <section className="mt-6">

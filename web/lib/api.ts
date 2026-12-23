@@ -12,11 +12,13 @@ import type {
   CartView,
   DietType,
   GenieStep,
+  GroupOrderView,
   MenuResponse,
   Order,
   OrderPreviewResponse,
   Profile,
   SearchRestaurantsResponse,
+  TimeSuggestionsResponse,
   User,
   UsualDish,
 } from "./types";
@@ -195,6 +197,28 @@ export const api = {
   getUsuals: () => apiFetch<UsualDish[]>("/api/me/usuals"),
 
   getActivity: (limit = 50) => apiFetch<ActivityRow[]>(`/api/me/activity?limit=${limit}`),
+
+  getTimeSuggestions: () => apiFetch<TimeSuggestionsResponse>("/api/me/suggestions"),
+
+  createGroupOrder: (payload: { restaurant_id: string; title?: string }) =>
+    apiFetch<GroupOrderView>("/api/groups", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getGroupOrder: (code: string) => apiFetch<GroupOrderView>(`/api/groups/${code}`),
+
+  addGroupItem: (
+    code: string,
+    payload: { participant_name: string; dish_id: string; quantity: number }
+  ) =>
+    apiFetch<GroupOrderView>(`/api/groups/${code}/items`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  mergeGroupOrder: (code: string) =>
+    apiFetch<CartView>(`/api/groups/${code}/merge`, { method: "POST" }),
 };
 
 export interface GenieStreamHandlers {

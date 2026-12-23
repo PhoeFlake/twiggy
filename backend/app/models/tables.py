@@ -289,3 +289,40 @@ class Conversation(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, onupdate=_utcnow
     )
+
+
+class GroupOrder(Base):
+    __tablename__ = "group_orders"
+
+    code: Mapped[str] = mapped_column(String(16), primary_key=True)
+    host_user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    restaurant_id: Mapped[str] = mapped_column(
+        String(16), ForeignKey("restaurants.id", ondelete="CASCADE"), nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(120), nullable=False, default="Group Order")
+    is_closed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+    items: Mapped[list[GroupOrderItem]] = relationship(
+        back_populates="group", cascade="all, delete-orphan"
+    )
+
+
+class GroupOrderItem(Base):
+    __tablename__ = "group_order_items"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    group_code: Mapped[str] = mapped_column(
+        String(16), ForeignKey("group_orders.code", ondelete="CASCADE"), index=True, nullable=False
+    )
+    participant_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    dish_id: Mapped[str] = mapped_column(
+        String(16), ForeignKey("dishes.id", ondelete="CASCADE"), nullable=False
+    )
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+    group: Mapped[GroupOrder] = relationship(back_populates="items")
+    dish: Mapped[Dish] = relationship()

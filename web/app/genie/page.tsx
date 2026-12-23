@@ -9,7 +9,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Send, ShoppingBag } from "lucide-react";
+import { Mic, MicOff, Send, ShoppingBag, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -47,7 +47,51 @@ export default function GeniePage() {
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
+  const [voiceOutput, setVoiceOutput] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const speakText = (text: string) => {
+    if (!voiceOutput || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-IN";
+    window.speechSynthesis.speak(utter);
+  };
+
+  const toggleVoiceInput = () => {
+    if (typeof window === "undefined") return;
+    const SpeechRec =
+      (window as unknown as { SpeechRecognition?: new () => unknown }).SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => unknown })
+        .webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setError("Voice input is not supported in this browser.");
+      return;
+    }
+    const rec = new SpeechRec() as {
+      lang: string;
+      interimResults: boolean;
+      onstart: () => void;
+      onend: () => void;
+      onerror: () => void;
+      onresult: (ev: { results: { 0: { 0: { transcript: string } } } }) => void;
+      start: () => void;
+    };
+    rec.lang = "en-IN";
+    rec.interimResults = false;
+    rec.onstart = () => setListening(true);
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    rec.onresult = (ev) => {
+      const spoken = ev.results?.[0]?.[0]?.transcript?.trim();
+      if (spoken) {
+        setInput(spoken);
+        sendMessage(spoken);
+      }
+    };
+    rec.start();
+  };
 
   useEffect(() => {
     if (!isLoading && !user) router.replace("/login");
@@ -106,6 +150,7 @@ export default function GeniePage() {
       setApproval(null);
     }
 
+    let fullAssistantReply = "";
     try {
       await streamGenieChat(
         {
@@ -117,10 +162,12 @@ export default function GeniePage() {
         },
         {
           onStep: (step) => setSteps((prev) => [...prev, step]),
-          onDelta: (chunk) =>
+          onDelta: (chunk) => {
+            fullAssistantReply += chunk;
             setMessages((prev) =>
               prev.map((m) => (m.id === assistantMsgId ? { ...m, text: m.text + chunk } : m))
-            ),
+            );
+          },
           onCart: (freshCart) => queryClient.setQueryData(["cart"], freshCart),
           onApprovalRequired: (payload) => setApproval(payload),
           onOrder: (order) => {
@@ -131,6 +178,7 @@ export default function GeniePage() {
           },
           onDone: (done) => {
             if (done.conversation_id) setConversationId(done.conversation_id);
+            if (fullAssistantReply.trim()) speakText(fullAssistantReply.trim());
           },
         }
       );
@@ -289,7 +337,7 @@ export default function GeniePage() {
 
             {error ? <ErrorBanner message={error} /> : null}
 
-            {/* Message input */}
+            {/* Message input + Web Speech Voice I/O */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -297,17 +345,42 @@ export default function GeniePage() {
                 setInput("");
                 sendMessage(val);
               }}
-              className="flex gap-2 pt-1"
+              className="flex items-center gap-2 pt-1"
             >
+              <button
+                type="button"
+                onClick={toggleVoiceInput}
+                disabled={streaming}
+                aria-label="Voice input"
+                className={`flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full ${
+                  listening
+                    ? "bg-[var(--coral)] text-[var(--coral-ink)]"
+                    : "bg-[var(--peach)] text-[var(--ink)]"
+                }`}
+              >
+                {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </button>
               <input
                 ref={inputRef}
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask Genie (English or Hinglish)..."
+                placeholder="Ask Genie (English, Hinglish, or mic)..."
                 disabled={streaming}
                 className="min-h-[46px] flex-1 rounded-full border border-black/15 bg-[var(--bg)] px-4 text-sm text-[var(--ink)]"
               />
+              <button
+                type="button"
+                onClick={() => setVoiceOutput((v) => !v)}
+                aria-label={voiceOutput ? "Mute Genie voice" : "Enable Genie voice replies"}
+                className={`flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full ${
+                  voiceOutput
+                    ? "bg-[var(--sage-soft)] text-[var(--ink)]"
+                    : "bg-[var(--bg)] text-[var(--ink-2)]"
+                }`}
+              >
+                {voiceOutput ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              </button>
               <button
                 type="submit"
                 disabled={streaming || !input.trim()}
