@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     def normalized_database_url(self) -> str:
         """Normalize Postgres URLs for psycopg3 and strip accidental quotes/prefixes."""
         url = self.database_url.strip()
+        if url.startswith("DATABASE_URL="):
+            url = url[len("DATABASE_URL=") :].strip()
         if url.lower().startswith("psql "):
             url = url[5:].strip()
         if len(url) >= 2 and url[0] == url[-1] and url[0] in ("'", '"'):
