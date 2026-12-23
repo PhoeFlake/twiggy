@@ -18,9 +18,7 @@ Order food across 6 Indian cities (**Bengaluru, Mumbai, Delhi, Hyderabad, Chenna
 
 - **Backend API & Docs**: `https://twiggy-noe8.onrender.com/docs`
 - **Remote MCP Endpoint**: `https://twiggy-noe8.onrender.com/mcp`
-- **Genie Web App**: `https://<your-vercel-project>.vercel.app`
-
-*(Replace with your live Render & Vercel URLs after deploying via the steps below.)*
+- **Genie Web App**: `https://web-seven-iota-67.vercel.app`
 
 ---
 
@@ -157,7 +155,7 @@ See [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) for the Case 5 failure root cause
    - `LLM_API_KEY` = your Groq API key
    - `LLM_BASE_URL` = `https://api.groq.com/openai/v1`
    - `LLM_MODEL` = `openai/gpt-oss-20b` (or `qwen/qwen3.8-27b`)
-   - `CORS_ORIGINS` = `https://<your-vercel-project>.vercel.app`
+   - `CORS_ORIGINS` = `https://web-seven-iota-67.vercel.app`
    - `SIM_SPEED` = `1.0`
 
 ### Frontend on Vercel (Free Tier)
