@@ -36,3 +36,12 @@ so every choice is traceable during the live walkthrough.
 
 ## D6. Image Keys Derived Deterministically
 - `dishes.image_key` and `restaurants.image_key` are derived deterministically by `backend/app/services/image_keys.py` from dish name keywords and restaurant cuisine so a compact set of real `.webp` photos covers all 3,000 dishes and 120 restaurants.
+
+## D7. Genie Ask-vs-Act Policy & Two-Step High-Value Approval
+- **Ask exactly ONE short clarifying question** ONLY when:
+  1. The request has no dish, cuisine, or food mood to search on (e.g. `"something nice"`).
+  2. Constraints conflict and the user must choose (e.g. Jain diet + a non-veg-only dish, or requested dish contains the user's allergen — in which case Genie explains the block and offers safe alternatives).
+  3. A cart edit is ambiguous (e.g. `"make it two"` when the cart is empty or contains multiple items).
+- In every other case, Genie acts with sensible defaults (best-rated open restaurant matching constraints) and states its assumption clearly.
+- **Hard approval boundary**: The LLM is never given `place_order` or `cancel_order` as callable tools. `place_order` is executed strictly by a deterministic code node after explicit user approval (`approve=true` button or `"yes"`). Orders above ₹2,000 require a second explicit confirmation before the code node passes `high_value_ack_code`.
+
