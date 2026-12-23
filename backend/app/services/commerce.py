@@ -202,90 +202,104 @@ def search_restaurants_for_user(
 
     restaurants = list(db.scalars(stmt).all())
     q_lower = q.strip().lower() if q and q.strip() else None
+    q_tokens = (
+        [t for t in q_lower.split() if len(t) >= 3 and t not in ("the", "for", "and", "with")]
+        if q_lower
+        else []
+    )
     cuisine_lower = cuisine.strip().lower() if cuisine and cuisine.strip() else None
 
-    results: list[dict[str, Any]] = []
-    flagged_restaurants_seen: list[str] = []
+    def _run_filter(token_fallback: bool) -> tuple[list[dict[str, Any]], list[str]]:
+        out: list[dict[str, Any]] = []
+        flagged: list[str] = []
 
-    for rest in restaurants:
-        if cuisine_lower and cuisine_lower not in rest.cuisine.lower():
-            continue
-
-        rest_matches_q = (
-            q_lower is not None
-            and (q_lower in rest.name.lower() or q_lower in rest.cuisine.lower())
-        )
-
-        safe_dishes: list[Dish] = []
-        hidden_count = 0
-        for dish in rest.dishes:
-            if not dish.is_available:
-                hidden_count += 1
+        for rest in restaurants:
+            if cuisine_lower and cuisine_lower not in rest.cuisine.lower():
                 continue
-            checks = check_dish_for_user(
-                diet=profile.diet,
-                user_allergens=profile.allergens or [],
-                dish_veg_type=dish.veg_type,
-                dish_jain_friendly=dish.jain_friendly,
-                dish_allergens=dish.allergens,
+
+            rest_hay = f"{rest.name} {rest.cuisine}".lower()
+            rest_matches_q = q_lower is not None and (
+                (q_lower in rest_hay)
+                or (token_fallback and any(tok in rest_hay for tok in q_tokens))
             )
-            if is_blocked(checks):
-                hidden_count += 1
+
+            safe_dishes: list[Dish] = []
+            hidden_count = 0
+            for dish in rest.dishes:
+                if not dish.is_available:
+                    hidden_count += 1
+                    continue
+                checks = check_dish_for_user(
+                    diet=profile.diet,
+                    user_allergens=profile.allergens or [],
+                    dish_veg_type=dish.veg_type,
+                    dish_jain_friendly=dish.jain_friendly,
+                    dish_allergens=dish.allergens,
+                )
+                if is_blocked(checks):
+                    hidden_count += 1
+                    continue
+                safe_dishes.append(dish)
+
+            matching_dishes: list[Dish] = []
+            for dish in safe_dishes:
+                if veg is True and dish.veg_type != "veg":
+                    continue
+                if max_price is not None and dish.price > max_price:
+                    continue
+                if spice_max is not None and dish.spice_level > spice_max:
+                    continue
+                if q_lower and not rest_matches_q:
+                    d_name = dish.name.lower()
+                    exact = q_lower in d_name
+                    tok_ok = token_fallback and any(tok in d_name for tok in q_tokens)
+                    if not (exact or tok_ok):
+                        continue
+                matching_dishes.append(dish)
+
+            has_dish_filter = any(
+                x is not None for x in (q_lower, veg, max_price, spice_max)
+            )
+            if has_dish_filter and not matching_dishes:
                 continue
-            safe_dishes.append(dish)
-
-        # Apply query & dish-level filters on safe dishes
-        matching_dishes: list[Dish] = []
-        for dish in safe_dishes:
-            if veg is True and dish.veg_type != "veg":
+            if not safe_dishes and not rest_matches_q:
                 continue
-            if max_price is not None and dish.price > max_price:
+
+            sample_pool = matching_dishes if matching_dishes else safe_dishes
+            min_prep = min((d.prep_minutes for d in sample_pool), default=15)
+            eta, fee, dist_km = _restaurant_eta_and_fee(rest, point, min_prep)
+
+            if max_eta is not None and eta > max_eta:
                 continue
-            if spice_max is not None and dish.spice_level > spice_max:
-                continue
-            if q_lower and not rest_matches_q and q_lower not in dish.name.lower():
-                continue
-            matching_dishes.append(dish)
 
-        has_dish_filter = any(
-            x is not None for x in (q_lower, veg, max_price, spice_max)
-        )
-        if has_dish_filter and not matching_dishes:
-            continue
-        if not safe_dishes and not rest_matches_q:
-            continue
+            sample_pool.sort(key=lambda d: (-d.rating, d.price))
+            if rest.description_flagged:
+                flagged.append(rest.id)
 
-        sample_pool = matching_dishes if matching_dishes else safe_dishes
-        min_prep = min((d.prep_minutes for d in sample_pool), default=15)
-        eta, fee, dist_km = _restaurant_eta_and_fee(rest, point, min_prep)
+            out.append(
+                {
+                    "id": rest.id,
+                    "name": rest.name,
+                    "city": rest.city,
+                    "cuisine": rest.cuisine,
+                    "rating": rest.rating,
+                    "open_hours": rest.open_hours,
+                    "is_open": rest.is_open,
+                    "price_band": rest.price_band,
+                    "image_key": rest.image_key,
+                    "eta_minutes": eta,
+                    "delivery_fee": fee,
+                    "distance_km": dist_km,
+                    "hidden_count": hidden_count,
+                    "description_flagged": rest.description_flagged,
+                    "matching_dishes": [_serialize_dish(d) for d in sample_pool[:3]],
+                }
+            )
+        return out, flagged
 
-        if max_eta is not None and eta > max_eta:
-            continue
-
-        # Sort matching dishes by rating DESC then price ASC
-        sample_pool.sort(key=lambda d: (-d.rating, d.price))
-        if rest.description_flagged:
-            flagged_restaurants_seen.append(rest.id)
-
-        results.append(
-            {
-                "id": rest.id,
-                "name": rest.name,
-                "city": rest.city,
-                "cuisine": rest.cuisine,
-                "rating": rest.rating,
-                "open_hours": rest.open_hours,
-                "is_open": rest.is_open,
-                "price_band": rest.price_band,
-                "image_key": rest.image_key,
-                "eta_minutes": eta,
-                "delivery_fee": fee,
-                "distance_km": dist_km,
-                "hidden_count": hidden_count,
-                "description_flagged": rest.description_flagged,
-                "matching_dishes": [_serialize_dish(d) for d in sample_pool[:3]],
-            }
-        )
+    results, flagged_restaurants_seen = _run_filter(token_fallback=False)
+    if not results and len(q_tokens) >= 2:
+        results, flagged_restaurants_seen = _run_filter(token_fallback=True)
 
     results.sort(key=lambda r: (not r["is_open"], -r["rating"], r["eta_minutes"]))
     trimmed = results[:capped_limit]

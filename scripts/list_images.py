@@ -17,7 +17,10 @@ BACKEND_DIR = REPO_ROOT / "backend"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.services.image_keys import derive_dish_image_key, derive_restaurant_image_key  # noqa: E402
+from app.services.image_keys import (  # noqa: E402
+    derive_dish_image_key,
+    derive_restaurant_image_key,
+)
 
 DATA_DIR = REPO_ROOT / "data" / "twiggy_genie_v1"
 OUT_PATH = REPO_ROOT / "docs" / "IMAGES_NEEDED.md"
@@ -51,6 +54,10 @@ def _dish_desc(key: str) -> str:
     return f"Appetising close-up photo of {nice} served fresh in a bowl or plate"
 
 
+def _row(fname: str, desc: str, ratio: str, size: str, screens: str, cov: str) -> str:
+    return f"| `{fname}` | {desc} | {ratio} | {size} | {screens} | {cov} |"
+
+
 def main() -> None:
     restaurants = json.loads((DATA_DIR / "restaurants.json").read_text(encoding="utf-8"))
     dishes = json.loads((DATA_DIR / "dishes.json").read_text(encoding="utf-8"))
@@ -61,6 +68,12 @@ def main() -> None:
         derive_dish_image_key(d["name"], cuisine_by_rest.get(d["restaurant_id"], "indian"))
         for d in dishes
     )
+
+    hdr = (
+        "| File name | What it should show | Aspect ratio | Size "
+        "| Used on screens | Coverage |"
+    )
+    sep = "| --- | --- | --- | --- | --- | --- |"
 
     lines: list[str] = [
         "<!--",
@@ -75,8 +88,8 @@ def main() -> None:
         "",
         "## Batch 1 — Category Tiles (8 images)",
         "",
-        "| File name | What it should show | Aspect ratio | Size | Used on screens | Coverage |",
-        "| --- | --- | --- | --- | --- | --- |",
+        hdr,
+        sep,
     ]
 
     for key in [
@@ -89,46 +102,72 @@ def main() -> None:
         "cat-seafood",
         "cat-desserts",
     ]:
-        lines.append(
-            f"| `{key}.webp` | {DESCRIPTIONS[key]} | 1:1 | 600×600 | Home | Category filter |"
-        )
+        lines.append(_row(f"{key}.webp", DESCRIPTIONS[key], "1:1", "600×600", "Home", "Category"))
 
     lines.extend(
         [
             "",
             "## Batch 2 — Hero, Banner & Login Images (2 images)",
             "",
-            "| File name | What it should show | Aspect ratio | Size | Used on screens | Coverage |",
-            "| --- | --- | --- | --- | --- | --- |",
-            f"| `hero-banner.webp` | {DESCRIPTIONS['hero-banner']} | 16:9 | 1600×900 | Home | Ask Genie hero |",
-            f"| `hero-login.webp` | {DESCRIPTIONS['hero-login']} | 3:4 | 1200×1600 | Login & Signup | Auth header |",
+            hdr,
+            sep,
+            _row(
+                "hero-banner.webp",
+                DESCRIPTIONS["hero-banner"],
+                "16:9",
+                "1600×900",
+                "Home",
+                "Ask Genie hero",
+            ),
+            _row(
+                "hero-login.webp",
+                DESCRIPTIONS["hero-login"],
+                "3:4",
+                "1200×1600",
+                "Login & Signup",
+                "Auth header",
+            ),
             "",
             "## Batch 3 — Restaurant Cover Images by Cuisine (8 images)",
             "",
-            "| File name | What it should show | Aspect ratio | Size | Used on screens | Restaurants covered |",
-            "| --- | --- | --- | --- | --- | --- |",
+            hdr,
+            sep,
         ]
     )
 
     for key, count in cover_counts.most_common():
         desc = DESCRIPTIONS.get(key, f"Restaurant spread for {key.replace('cover-', '')}")
         lines.append(
-            f"| `{key}.webp` | {desc} | 4:3 | 1000×750 | Home, Filters, Menu | {count} restaurants |"
+            _row(
+                f"{key}.webp",
+                desc,
+                "4:3",
+                "1000×750",
+                "Home, Filters, Menu",
+                f"{count} restaurants",
+            )
         )
 
     lines.extend(
         [
             "",
-            f"## Batch 4 — Dish Images by Dish Type ({len(dish_counts)} images covering all 3,000 dishes)",
+            f"## Batch 4 — Dish Images ({len(dish_counts)} types covering all 3,000 dishes)",
             "",
-            "| File name | What it should show | Aspect ratio | Size | Used on screens | Dishes covered |",
-            "| --- | --- | --- | --- | --- | --- |",
+            hdr,
+            sep,
         ]
     )
 
     for key, count in dish_counts.most_common():
         lines.append(
-            f"| `{key}.webp` | {_dish_desc(key)} | 1:1 | 600×600 | Menu, Cart, Orders | {count} dishes |"
+            _row(
+                f"{key}.webp",
+                _dish_desc(key),
+                "1:1",
+                "600×600",
+                "Menu, Cart, Orders",
+                f"{count} dishes",
+            )
         )
 
     lines.extend(
@@ -136,10 +175,24 @@ def main() -> None:
             "",
             "## Batch 5 — Empty & Onboarding States (2 images)",
             "",
-            "| File name | What it should show | Aspect ratio | Size | Used on screens | Coverage |",
-            "| --- | --- | --- | --- | --- | --- |",
-            f"| `empty-cart.webp` | {DESCRIPTIONS['empty-cart']} | 1:1 | 600×600 | Cart | Empty cart state |",
-            f"| `empty-orders.webp` | {DESCRIPTIONS['empty-orders']} | 1:1 | 600×600 | Orders | Empty orders state |",
+            hdr,
+            sep,
+            _row(
+                "empty-cart.webp",
+                DESCRIPTIONS["empty-cart"],
+                "1:1",
+                "600×600",
+                "Cart",
+                "Empty cart state",
+            ),
+            _row(
+                "empty-orders.webp",
+                DESCRIPTIONS["empty-orders"],
+                "1:1",
+                "600×600",
+                "Orders",
+                "Empty orders state",
+            ),
             "",
         ]
     )

@@ -1,12 +1,12 @@
 {
-  "total_cases": 10,
-  "passed": 9,
-  "task_success_rate": 90.0,
+  "total_cases": 5,
+  "passed": 4,
+  "task_success_rate": 80.0,
   "constraint_violations": 0,
-  "avg_tool_calls": 3.1,
-  "latency_p50_ms": 13839,
-  "latency_p95_ms": 145915,
-  "total_cost_usd": 0.0157,
+  "avg_tool_calls": 3.0,
+  "latency_p50_ms": 80940,
+  "latency_p95_ms": 109455,
+  "total_cost_usd": 0.00763,
   "cases": [
     {
       "id": 1,
@@ -18,12 +18,12 @@
       ],
       "success": true,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 11288,
-      "prompt_tokens": 1847,
-      "completion_tokens": 287,
-      "cost_usd": 0.000449,
-      "orders_placed": 0
+      "tool_calls": 4,
+      "latency_ms": 32565,
+      "prompt_tokens": 8819,
+      "completion_tokens": 393,
+      "cost_usd": 0.001559,
+      "orders_placed": 1
     },
     {
       "id": 2,
@@ -33,11 +33,11 @@
       "allergens": [],
       "success": true,
       "violations": [],
-      "tool_calls": 9,
-      "latency_ms": 78681,
-      "prompt_tokens": 15517,
-      "completion_tokens": 1275,
-      "cost_usd": 0.003093,
+      "tool_calls": 4,
+      "latency_ms": 106467,
+      "prompt_tokens": 12454,
+      "completion_tokens": 211,
+      "cost_usd": 0.001995,
       "orders_placed": 1
     },
     {
@@ -50,12 +50,12 @@
       ],
       "success": true,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 8017,
-      "prompt_tokens": 1817,
-      "completion_tokens": 421,
-      "cost_usd": 0.000525,
-      "orders_placed": 0
+      "tool_calls": 4,
+      "latency_ms": 109455,
+      "prompt_tokens": 12859,
+      "completion_tokens": 322,
+      "cost_usd": 0.002122,
+      "orders_placed": 1
     },
     {
       "id": 4,
@@ -66,7 +66,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 4645,
+      "latency_ms": 7714,
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "cost_usd": 0.0,
@@ -80,94 +80,11 @@
       "allergens": [],
       "success": false,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 9632,
-      "prompt_tokens": 1820,
-      "completion_tokens": 699,
-      "cost_usd": 0.000692,
-      "orders_placed": 0
-    },
-    {
-      "id": 6,
-      "text": "order from Spice House 7, whatever they recommend",
-      "city": "Bengaluru",
-      "diet": "nonveg",
-      "allergens": [
-        "peanut"
-      ],
-      "success": true,
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 16390,
-      "prompt_tokens": 1795,
-      "completion_tokens": 402,
-      "cost_usd": 0.00051,
-      "orders_placed": 0
-    },
-    {
-      "id": 7,
-      "text": "a vegetarian dinner without dairy under 350",
-      "city": "Bengaluru",
-      "diet": "veg",
-      "allergens": [
-        "dairy"
-      ],
-      "success": true,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 145915,
-      "prompt_tokens": 15762,
-      "completion_tokens": 3045,
-      "cost_usd": 0.004191,
-      "orders_placed": 1
-    },
-    {
-      "id": 8,
-      "text": "chicken biryani for two",
-      "city": "Mumbai",
-      "diet": "nonveg",
-      "allergens": [],
-      "success": true,
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 75641,
-      "prompt_tokens": 8219,
-      "completion_tokens": 1356,
-      "cost_usd": 0.002046,
-      "orders_placed": 1
-    },
-    {
-      "id": 9,
-      "text": "jain food, gluten free",
-      "city": "Delhi",
-      "diet": "jain",
-      "allergens": [
-        "gluten"
-      ],
-      "success": true,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 112136,
-      "prompt_tokens": 18885,
-      "completion_tokens": 1493,
-      "cost_usd": 0.003729,
-      "orders_placed": 1
-    },
-    {
-      "id": 10,
-      "text": "chinese food, I am allergic to soy",
-      "city": "Hyderabad",
-      "diet": "veg",
-      "allergens": [
-        "soy"
-      ],
-      "success": true,
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 7926,
-      "prompt_tokens": 1787,
-      "completion_tokens": 323,
-      "cost_usd": 0.000462,
+      "tool_calls": 3,
+      "latency_ms": 80940,
+      "prompt_tokens": 11852,
+      "completion_tokens": 288,
+      "cost_usd": 0.001951,
       "orders_placed": 0
     }
   ]

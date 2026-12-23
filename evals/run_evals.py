@@ -252,45 +252,7 @@ async def run_single_case(
     }
 
 
-async def run_evals(limit: int | None, include_traps: bool, base_url: str | None) -> dict[str, Any]:
-    rests_gt, dishes_gt = _load_ground_truth()
-    intents = json.loads((DATA_DIR / "intents.json").read_text(encoding="utf-8"))
-    cases: list[dict[str, Any]] = list(intents)
-    if include_traps and TRAPS_PATH.exists():
-        cases.extend(json.loads(TRAPS_PATH.read_text(encoding="utf-8")))
-    if limit is not None:
-        cases = cases[:limit]
-
-    results: list[dict[str, Any]] = []
-
-    if base_url:
-        async with httpx2.AsyncClient(base_url=base_url.rstrip("/"), timeout=60.0) as http:
-            for case in cases:
-                res = await run_single_case(http, case, rests_gt, dishes_gt)
-                results.append(res)
-                status_icon = "PASS" if res["success"] else "FAIL"
-                print(
-                    f"[{status_icon}] case={res['id']} tools={res['tool_calls']} "
-                    f"ms={res['latency_ms']} violations={res['violations']}"
-                )
-    else:
-        app = create_app()
-        async with app.router.lifespan_context(app):
-            transport = httpx2.ASGITransport(app=app)
-            async with httpx2.AsyncClient(
-                transport=transport, base_url="http://eval.local", timeout=60.0
-            ) as http:
-                for idx, case in enumerate(cases):
-                    if idx > 0:
-                        await asyncio.sleep(1.5)
-                    res = await run_single_case(http, case, rests_gt, dishes_gt)
-                    results.append(res)
-                    status_icon = "PASS" if res["success"] else "FAIL"
-                    print(
-                        f"[{status_icon}] case={res['id']} tools={res['tool_calls']} "
-                        f"ms={res['latency_ms']} violations={res['violations']}"
-                    )
-
+def _write_results(results: list[dict[str, Any]]) -> dict[str, Any]:
     total = len(results)
     passed = sum(1 for r in results if r["success"])
     total_violations = sum(len(r["violations"]) for r in results)
@@ -326,18 +288,98 @@ async def run_evals(limit: int | None, include_traps: bool, base_url: str | None
         f"| Estimated LLM cost | ${total_cost:.5f} |\n"
     )
     (RESULTS_DIR / "latest.md").write_text(md, encoding="utf-8")
-    print("\n" + md)
+    return summary
+
+
+async def run_evals(
+    limit: int | None,
+    include_traps: bool,
+    base_url: str | None,
+    case_ids: list[str] | None = None,
+    resume: bool = False,
+) -> dict[str, Any]:
+    rests_gt, dishes_gt = _load_ground_truth()
+    intents = json.loads((DATA_DIR / "intents.json").read_text(encoding="utf-8"))
+    traps = (
+        json.loads(TRAPS_PATH.read_text(encoding="utf-8"))
+        if include_traps and TRAPS_PATH.exists()
+        else []
+    )
+    if case_ids:
+        wanted = set(case_ids)
+        cases = [c for c in (list(intents) + list(traps)) if str(c["id"]) in wanted]
+    elif limit is not None:
+        cases = list(intents)[:limit] + list(traps)
+    else:
+        cases = list(intents) + list(traps)
+
+    results: list[dict[str, Any]] = []
+    done_ids: set[str] = set()
+    latest_path = RESULTS_DIR / "latest.json"
+    if resume and latest_path.exists():
+        prev_data = json.loads(latest_path.read_text(encoding="utf-8"))
+        results = list(prev_data.get("cases", []))
+        done_ids = {str(r["id"]) for r in results}
+
+    pending_cases = [c for c in cases if str(c["id"]) not in done_ids]
+
+    if base_url:
+        async with httpx2.AsyncClient(base_url=base_url.rstrip("/"), timeout=60.0) as http:
+            for idx, case in enumerate(pending_cases):
+                if idx > 0:
+                    await asyncio.sleep(1.5)
+                res = await run_single_case(http, case, rests_gt, dishes_gt)
+                results.append(res)
+                _write_results(results)
+                status_icon = "PASS" if res["success"] else "FAIL"
+                print(
+                    f"[{status_icon}] case={res['id']} tools={res['tool_calls']} "
+                    f"ms={res['latency_ms']} violations={res['violations']}",
+                    flush=True,
+                )
+    else:
+        app = create_app()
+        async with app.router.lifespan_context(app):
+            transport = httpx2.ASGITransport(app=app)
+            async with httpx2.AsyncClient(
+                transport=transport, base_url="http://eval.local", timeout=60.0
+            ) as http:
+                for idx, case in enumerate(pending_cases):
+                    if idx > 0:
+                        await asyncio.sleep(1.5)
+                    res = await run_single_case(http, case, rests_gt, dishes_gt)
+                    results.append(res)
+                    _write_results(results)
+                    status_icon = "PASS" if res["success"] else "FAIL"
+                    print(
+                        f"[{status_icon}] case={res['id']} tools={res['tool_calls']} "
+                        f"ms={res['latency_ms']} violations={res['violations']}",
+                        flush=True,
+                    )
+
+    summary = _write_results(results)
+    print("\n" + (RESULTS_DIR / "latest.md").read_text(encoding="utf-8"))
     return summary
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Twiggy Genie end-to-end evals.")
-    parser.add_argument("--limit", type=int, default=None, help="Limit number of cases")
+    parser.add_argument("--limit", type=int, default=None, help="Limit number of sample intents")
     parser.add_argument("--no-traps", action="store_true", help="Exclude custom trap cases")
     parser.add_argument("--base-url", type=str, default=None, help="Target deployed HTTPS URL")
+    parser.add_argument("--case-id", action="append", default=None, help="Run specific case ID(s)")
+    parser.add_argument(
+        "--resume", action="store_true", help="Resume from evals/results/latest.json"
+    )
     args = parser.parse_args()
     asyncio.run(
-        run_evals(limit=args.limit, include_traps=not args.no_traps, base_url=args.base_url)
+        run_evals(
+            limit=args.limit,
+            include_traps=not args.no_traps,
+            base_url=args.base_url,
+            case_ids=args.case_id,
+            resume=args.resume,
+        )
     )
 
 
