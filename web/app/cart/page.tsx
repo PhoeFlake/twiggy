@@ -148,6 +148,7 @@ export default function CartPage() {
           <EmptyState
             title="Your cart is empty"
             subtitle="Browse restaurants or tell Genie what you are craving."
+            imageKey="empty-cart"
             action={
               <Link
                 href="/genie"

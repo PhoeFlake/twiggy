@@ -7,6 +7,7 @@
 "use client";
 
 import { AlertCircle } from "lucide-react";
+import { ImageSlot } from "./ImageSlot";
 
 export function VegDot({ vegType }: { vegType: "veg" | "egg" | "nonveg" }) {
   const color = vegType === "veg" ? "var(--veg)" : "var(--nonveg)";
@@ -77,17 +78,28 @@ export function SkeletonCard({ rows = 3 }: { rows?: number }) {
 export function EmptyState({
   title,
   subtitle,
+  imageKey,
   action,
 }: {
   title: string;
   subtitle: string;
+  imageKey?: string;
   action?: React.ReactNode;
 }) {
   return (
     <div className="rounded-[22px] bg-white p-6 text-center shadow-sm">
-      <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-[18px] bg-[var(--peach)] text-sm font-extrabold text-[var(--ink)]">
-        TWIGGY
-      </div>
+      {imageKey ? (
+        <ImageSlot
+          imageKey={imageKey}
+          label={title}
+          className="mx-auto mb-3 h-24 w-24 rounded-[18px]"
+          sizes="96px"
+        />
+      ) : (
+        <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-[18px] bg-[var(--peach)] text-sm font-extrabold text-[var(--ink)]">
+          TWIGGY
+        </div>
+      )}
       <h3 className="text-base font-extrabold text-[var(--ink)]">{title}</h3>
       <p className="mt-1 text-sm text-[var(--ink-2)]">{subtitle}</p>
       {action ? <div className="mt-4">{action}</div> : null}

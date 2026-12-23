@@ -170,6 +170,7 @@ export default function OrdersPage() {
           <EmptyState
             title="No orders yet"
             subtitle="Order from Home or let Genie find a safe meal for you."
+            imageKey="empty-orders"
             action={
               <Link
                 href="/genie"
