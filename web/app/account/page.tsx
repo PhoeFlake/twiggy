@@ -19,10 +19,10 @@ import { useAuth } from "@/lib/auth";
 import type { DietType } from "@/lib/types";
 
 const DIETS: { value: DietType; label: string }[] = [
-  { value: "veg", label: "Veg" },
-  { value: "jain", label: "Jain" },
-  { value: "eggetarian", label: "Eggetarian" },
-  { value: "nonveg", label: "Non-veg" },
+  { value: "veg", label: "Veg only" },
+  { value: "jain", label: "Jain only" },
+  { value: "eggetarian", label: "Eggetarian (Veg + Egg)" },
+  { value: "nonveg", label: "Non-veg (All dishes)" },
 ];
 
 const COMMON_ALLERGENS = [

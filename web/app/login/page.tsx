@@ -6,6 +6,7 @@
 
 "use client";
 
+import { HelpCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ImageSlot } from "@/components/ImageSlot";
@@ -25,6 +26,7 @@ export default function LoginPage() {
   const [name, setName] = useState("");
   const [city, setCity] = useState<string>("Bengaluru");
   const [diet, setDiet] = useState<DietType>("veg");
+  const [showDietInfo, setShowDietInfo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -154,34 +156,70 @@ export default function LoginPage() {
             </div>
 
             {mode === "signup" ? (
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-extrabold text-[var(--ink)]">City</label>
-                  <select
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="mt-1 min-h-[44px] w-full rounded-[14px] border border-black/15 bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
-                  >
-                    {CITIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-extrabold text-[var(--ink)]">City</label>
+                    <select
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className="mt-1 min-h-[44px] w-full rounded-[14px] border border-black/15 bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+                    >
+                      {CITIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-extrabold text-[var(--ink)]">Diet</label>
+                      <button
+                        type="button"
+                        onClick={() => setShowDietInfo((v) => !v)}
+                        aria-label="Explain diet options"
+                        aria-expanded={showDietInfo}
+                        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[var(--ink-2)] hover:text-[var(--rust)]"
+                      >
+                        <HelpCircle className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <select
+                      value={diet}
+                      onChange={(e) => setDiet(e.target.value as DietType)}
+                      className="mt-1 min-h-[44px] w-full rounded-[14px] border border-black/15 bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
+                    >
+                      <option value="veg">Veg only</option>
+                      <option value="jain">Jain only</option>
+                      <option value="eggetarian">Eggetarian (Veg + Egg)</option>
+                      <option value="nonveg">Non-veg (All dishes)</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-extrabold text-[var(--ink)]">Diet</label>
-                  <select
-                    value={diet}
-                    onChange={(e) => setDiet(e.target.value as DietType)}
-                    className="mt-1 min-h-[44px] w-full rounded-[14px] border border-black/15 bg-[var(--bg)] px-3 text-sm text-[var(--ink)]"
-                  >
-                    <option value="veg">Veg</option>
-                    <option value="jain">Jain</option>
-                    <option value="eggetarian">Eggetarian</option>
-                    <option value="nonveg">Non-veg</option>
-                  </select>
-                </div>
+
+                {showDietInfo ? (
+                  <div className="rounded-[14px] bg-[var(--peach)]/70 p-3 text-[11px] leading-relaxed text-[var(--ink)]">
+                    <p className="font-extrabold">How diet works on Twiggy:</p>
+                    <ul className="mt-1 space-y-0.5">
+                      <li>
+                        <strong>Jain only</strong>: Jain-friendly dishes only
+                      </li>
+                      <li>
+                        <strong>Veg only</strong>: Vegetarian dishes only
+                      </li>
+                      <li>
+                        <strong>Eggetarian</strong>: Veg + Egg dishes
+                      </li>
+                      <li>
+                        <strong>Non-veg (All)</strong>: Shows everything (Veg, Egg &amp; Non-veg)
+                      </li>
+                    </ul>
+                    <p className="mt-1.5 font-semibold text-[var(--ink-2)]">
+                      You can change this anytime later in your Profile.
+                    </p>
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
