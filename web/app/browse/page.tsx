@@ -104,20 +104,22 @@ export default function BrowseResultsPage() {
 
       {/* Quick toggles */}
       <div className="mt-1.5 flex gap-2">
-        <button
-          type="button"
-          onClick={() => setVegOnly((v) => !v)}
-          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-extrabold transition-colors ${
-            vegOnly
-              ? "border-[#2E7D32]/35 bg-[#E2F4DC] text-[#1F5E24]"
-              : "border-transparent bg-[var(--peach)]/85 text-[var(--ink)]"
-          }`}
-        >
-          <span className="inline-flex h-2.5 w-2.5 items-center justify-center rounded-[3px] border border-[#2E7D32]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2E7D32]" />
-          </span>
-          Veg only
-        </button>
+        {user.profile.diet !== "veg" && user.profile.diet !== "jain" ? (
+          <button
+            type="button"
+            onClick={() => setVegOnly((v) => !v)}
+            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-extrabold transition-colors ${
+              vegOnly
+                ? "border-[#2E7D32]/35 bg-[#E2F4DC] text-[#1F5E24]"
+                : "border-transparent bg-[var(--peach)]/85 text-[var(--ink)]"
+            }`}
+          >
+            <span className="inline-flex h-2.5 w-2.5 items-center justify-center rounded-[3px] border border-[#2E7D32]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2E7D32]" />
+            </span>
+            Veg only
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={() => setOpenOnly((v) => !v)}

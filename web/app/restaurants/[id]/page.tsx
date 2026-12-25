@@ -204,7 +204,9 @@ export default function RestaurantMenuPage() {
       {/* Menu filter chips */}
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
         {[
-          { label: "Veg only", active: vegChip, toggle: () => setVegChip((v) => !v) },
+          ...(user?.profile.diet !== "veg" && user?.profile.diet !== "jain"
+            ? [{ label: "Veg only", active: vegChip, toggle: () => setVegChip((v) => !v) }]
+            : []),
           { label: "Spicy", active: spicyChip, toggle: () => setSpicyChip((v) => !v) },
           { label: "Under ₹300", active: under300, toggle: () => setUnder300((v) => !v) },
         ].map((chip) => (

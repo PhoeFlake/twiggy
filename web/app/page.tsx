@@ -123,22 +123,24 @@ export default function HomePage() {
         </Link>
       </div>
 
-      {/* Semantic diet & safety chips (Green reserved strictly for Veg) */}
+      {/* Semantic diet & safety chips (Veg only shown only for eggetarian / nonveg) */}
       <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
-        <button
-          type="button"
-          onClick={() => setVegOnly((v) => !v)}
-          className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-extrabold transition-colors ${
-            vegOnly
-              ? "border-[#2E7D32]/35 bg-[#E2F4DC] text-[#1F5E24]"
-              : "border-transparent bg-[var(--peach)]/85 text-[var(--ink)]"
-          }`}
-        >
-          <span className="inline-flex h-2.5 w-2.5 items-center justify-center rounded-[3px] border border-[#2E7D32]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2E7D32]" />
-          </span>
-          Veg only
-        </button>
+        {!isVegProfile ? (
+          <button
+            type="button"
+            onClick={() => setVegOnly((v) => !v)}
+            className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-extrabold transition-colors ${
+              vegOnly
+                ? "border-[#2E7D32]/35 bg-[#E2F4DC] text-[#1F5E24]"
+                : "border-transparent bg-[var(--peach)]/85 text-[var(--ink)]"
+            }`}
+          >
+            <span className="inline-flex h-2.5 w-2.5 items-center justify-center rounded-[3px] border border-[#2E7D32]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2E7D32]" />
+            </span>
+            Veg only
+          </button>
+        ) : null}
 
         <Link
           href="/account"
