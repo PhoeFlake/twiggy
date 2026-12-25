@@ -25,16 +25,39 @@ function indexForPath(pathname: string): number {
   return 0;
 }
 
+// Persist previous tab index across Next.js route mounts so the pill glides smoothly
+let lastCommittedTabIdx: number | null = null;
+
 export function TabBar() {
   const pathname = usePathname();
   const router = useRouter();
   const activeIdx = indexForPath(pathname);
 
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const pointerStartXRef = useRef<number | null>(null);
+  const didDragRef = useRef(false);
+  const [pillIdx, setPillIdx] = useState<number>(() =>
+    lastCommittedTabIdx !== null ? lastCommittedTabIdx : activeIdx,
+  );
   const [dragging, setDragging] = useState(false);
   const [dragFraction, setDragFraction] = useState<number | null>(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  // Glide pill from previous tab to current route tab on mount / route change
+  useEffect(() => {
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setPillIdx(activeIdx);
+        lastCommittedTabIdx = activeIdx;
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [activeIdx]);
 
   // Respect prefers-reduced-motion
   useEffect(() => {
@@ -70,20 +93,42 @@ export function TabBar() {
     return Math.max(0, Math.min(TABS.length - 1, rawIdx));
   };
 
+  const navigateToTab = (idx: number) => {
+    const target = TABS[idx];
+    if (!target) return;
+    // Keep lastCommittedTabIdx as the origin until the new route finishes gliding
+    lastCommittedTabIdx = activeIdx;
+    setPillIdx(idx);
+    if (target.href !== pathname) {
+      router.push(target.href);
+    }
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setDragging(true);
-    setDragFraction(fractionFromClientX(e.clientX));
+    pointerStartXRef.current = e.clientX;
+    didDragRef.current = false;
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    setDragFraction(fractionFromClientX(e.clientX));
+    if (pointerStartXRef.current === null) return;
+    const dx = Math.abs(e.clientX - pointerStartXRef.current);
+    if (!didDragRef.current && dx > 6) {
+      didDragRef.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDragging(true);
+    }
+    if (didDragRef.current) {
+      setDragFraction(fractionFromClientX(e.clientX));
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
+    const wasDragging = didDragRef.current;
+    pointerStartXRef.current = null;
+    didDragRef.current = false;
+
+    if (!wasDragging) return;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
@@ -91,13 +136,10 @@ export function TabBar() {
     const snapped = Math.round(finalFrac);
     setDragging(false);
     setDragFraction(null);
-    const target = TABS[snapped];
-    if (target && target.href !== pathname) {
-      router.push(target.href);
-    }
+    navigateToTab(snapped);
   };
 
-  const displayIdx = dragFraction !== null ? dragFraction : activeIdx;
+  const displayIdx = dragFraction !== null ? dragFraction : pillIdx;
   const highlightedIdx = Math.round(displayIdx);
 
   return (
@@ -115,6 +157,8 @@ export function TabBar() {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={() => {
+            pointerStartXRef.current = null;
+            didDragRef.current = false;
             setDragging(false);
             setDragFraction(null);
           }}
@@ -125,15 +169,15 @@ export function TabBar() {
             aria-hidden="true"
             style={{
               width: "25%",
-              transform: `translateX(${displayIdx * 100}%) scale(${dragging ? 1.12 : 1})`,
+              transform: `translateX(${displayIdx * 100}%) scale(${dragging ? 1.1 : 1})`,
               transition:
                 dragging || reducedMotion
                   ? "none"
-                  : "transform 320ms cubic-bezier(.3, 1.5, .5, 1)",
+                  : "transform 420ms cubic-bezier(0.25, 1.25, 0.45, 1)",
               backgroundColor: "var(--peach)",
               border: "1px solid rgba(190, 63, 11, 0.4)",
             }}
-            className="pointer-events-none absolute bottom-0 left-0 top-0 rounded-full"
+            className="pointer-events-none absolute bottom-0 left-0 top-0 rounded-full will-change-transform"
           />
 
           {TABS.map((tab, idx) => {
@@ -144,8 +188,8 @@ export function TabBar() {
                 type="button"
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => {
-                  if (!dragging && tab.href !== pathname) {
-                    router.push(tab.href);
+                  if (!didDragRef.current) {
+                    navigateToTab(idx);
                   }
                 }}
                 className="relative z-10 flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-full text-[11px] text-[var(--ink)]"
