@@ -21,13 +21,28 @@ Order food across 6 Indian cities (**Bengaluru, Mumbai, Delhi, Hyderabad, Chenna
 
 ## App Screenshots
 
-| Splash | Login | Home |
-| :---: | :---: | :---: |
-| ![Twiggy Splash](docs/screenshots/01-splash.png) | ![Twiggy Login](docs/screenshots/02-login.png) | ![Twiggy Home](docs/screenshots/03-home.png) |
-
-| Genie AI | Cart & Checkout | Orders |
-| :---: | :---: | :---: |
-| ![Twiggy Genie](docs/screenshots/04-genie.png) | ![Twiggy Cart](docs/screenshots/06-cart.png) | ![Twiggy Orders](docs/screenshots/05-orders.png) |
+<table>
+  <tr>
+    <th align="center">Splash</th>
+    <th align="center">Login</th>
+    <th align="center">Home</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-splash.png" alt="Twiggy Splash" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/02-login.png" alt="Twiggy Login" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/03-home.png" alt="Twiggy Home" width="240" /></td>
+  </tr>
+  <tr>
+    <th align="center">Genie AI</th>
+    <th align="center">Cart &amp; Checkout</th>
+    <th align="center">Orders</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04-genie.png" alt="Twiggy Genie" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/06-cart.png" alt="Twiggy Cart" width="240" /></td>
+    <td align="center"><img src="docs/screenshots/05-orders.png" alt="Twiggy Orders" width="240" /></td>
+  </tr>
+</table>
 
 ---
 
