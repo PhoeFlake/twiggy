@@ -6,16 +6,30 @@
 
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Clock, Minus, Plus, Star } from "lucide-react";
 import Link from "next/link";
+import { api } from "@/lib/api";
 import type { Dish, RestaurantSummary } from "@/lib/types";
 import { ImageSlot } from "./ImageSlot";
 import { SpiceDots, VegDot } from "./Indicators";
 
 export function RestaurantCard({ restaurant }: { restaurant: RestaurantSummary }) {
+  const queryClient = useQueryClient();
+
+  const prefetchMenu = () => {
+    queryClient.prefetchQuery({
+      queryKey: ["menu", restaurant.id],
+      queryFn: () => api.getMenu(restaurant.id),
+      staleTime: 120_000,
+    });
+  };
+
   return (
     <Link
       href={`/restaurants/${restaurant.id}`}
+      onMouseEnter={prefetchMenu}
+      onPointerDown={prefetchMenu}
       className="block overflow-hidden rounded-[20px] bg-white shadow-sm transition-transform active:scale-[0.99]"
     >
       <div className="relative h-40 w-full">

@@ -42,6 +42,18 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   );
 }
 
+function baseDishName(name: string): string {
+  return name.replace(/\s*\((Regular|Large|Combo|Special|Half|Full)\)\s*$/i, "").trim();
+}
+
+interface GroupedDish {
+  name: string;
+  image_key: string;
+  minPrice: number;
+  unsafe: boolean;
+  unsafe_reason: string | null;
+}
+
 export default function SearchPage() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
@@ -88,15 +100,44 @@ export default function SearchPage() {
     };
   }, [query, filterType, user]);
 
+  // Deduplicate dishes by base name so users see clean dish names (Swiggy/Zomato style)
+  const uniqueDishes = useMemo<GroupedDish[]>(() => {
+    if (!data) return [];
+    const map = new Map<string, GroupedDish>();
+    for (const d of data.dishes) {
+      const clean = baseDishName(d.name);
+      const key = clean.toLowerCase();
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, {
+          name: clean,
+          image_key: d.image_key,
+          minPrice: d.price,
+          unsafe: d.unsafe,
+          unsafe_reason: d.unsafe_reason,
+        });
+      } else {
+        // Prefer safe over unsafe and track lowest price
+        if (existing.unsafe && !d.unsafe) {
+          existing.unsafe = false;
+          existing.unsafe_reason = null;
+          existing.image_key = d.image_key;
+        }
+        if (d.price < existing.minPrice) existing.minPrice = d.price;
+      }
+    }
+    return Array.from(map.values());
+  }, [data]);
+
   const selectableItems = useMemo<SelectableItem[]>(() => {
     if (!data) return [];
     const list: SelectableItem[] = [];
-    for (const d of data.dishes) {
+    for (const d of uniqueDishes) {
       list.push({
-        key: `dish-${d.id}`,
+        key: `dish-${d.name.toLowerCase()}`,
         label: d.name,
         type: "dish",
-        href: `/restaurants/${d.restaurant_id}?dish=${d.id}`,
+        href: `/browse?dish=${encodeURIComponent(d.name)}`,
         disabled: d.unsafe,
       });
     }
@@ -113,11 +154,11 @@ export default function SearchPage() {
         key: `cui-${c.name}`,
         label: c.name,
         type: "cuisine",
-        href: `/?cuisine=${encodeURIComponent(c.name)}`,
+        href: `/browse?cuisine=${encodeURIComponent(c.name)}`,
       });
     }
     return list;
-  }, [data]);
+  }, [data, uniqueDishes]);
 
   const navigateWithHistory = useCallback(
     (label: string, type: SuggestType | "text", href: string) => {
@@ -168,13 +209,13 @@ export default function SearchPage() {
   };
 
   const totalCount =
-    (data?.dishes.length ?? 0) + (data?.restaurants.length ?? 0) + (data?.cuisines.length ?? 0);
+    uniqueDishes.length + (data?.restaurants.length ?? 0) + (data?.cuisines.length ?? 0);
   const hasQuery = query.trim().length > 0;
   const activeKey = activeIdx >= 0 ? selectableItems[activeIdx]?.key : null;
 
   return (
     <main className="min-h-screen bg-[var(--bg)] pb-10">
-      <div className="mx-auto max-w-[430px] px-4 pt-4">
+      <div className="mx-auto max-w-[480px] px-4 pt-4">
         {/* Search header */}
         <div className="flex items-center gap-2">
           <button
@@ -189,13 +230,15 @@ export default function SearchPage() {
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-2)]" />
             <input
               ref={inputRef}
-              type="search"
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Search dishes, restaurants, cuisines..."
               aria-label="Search Twiggy"
-              className="min-h-[46px] w-full rounded-full bg-white pl-10 pr-10 text-sm text-[var(--ink)] shadow-sm"
+              className="min-h-[46px] w-full rounded-full bg-white pl-10 pr-11 text-sm text-[var(--ink)] shadow-sm"
             />
             {query ? (
               <button
@@ -283,7 +326,11 @@ export default function SearchPage() {
                     key={c.name}
                     type="button"
                     onClick={() =>
-                      navigateWithHistory(c.name, "cuisine", `/?cuisine=${encodeURIComponent(c.name)}`)
+                      navigateWithHistory(
+                        c.name,
+                        "cuisine",
+                        `/browse?cuisine=${encodeURIComponent(c.name)}`
+                      )
                     }
                     className="flex min-h-[52px] w-full items-center gap-3 rounded-[16px] bg-white p-3 text-left shadow-sm"
                   >
@@ -331,19 +378,19 @@ export default function SearchPage() {
               </div>
             ) : null}
 
-            {/* Dishes */}
-            {data.dishes.length > 0 ? (
+            {/* Dishes (deduplicated to clean dish names -> opens ranked restaurants) */}
+            {uniqueDishes.length > 0 ? (
               <section>
                 <h2 className="text-xs font-extrabold uppercase tracking-wide text-[var(--ink-2)]">
                   Dishes
                 </h2>
                 <div className="mt-2 space-y-2">
-                  {data.dishes.map((d) => {
-                    const isFocused = activeKey === `dish-${d.id}`;
+                  {uniqueDishes.map((d) => {
+                    const isFocused = activeKey === `dish-${d.name.toLowerCase()}`;
                     if (d.unsafe) {
                       return (
                         <div
-                          key={d.id}
+                          key={d.name}
                           aria-disabled="true"
                           className="flex items-center gap-3 rounded-[16px] bg-white/60 p-3 opacity-70"
                         >
@@ -363,13 +410,13 @@ export default function SearchPage() {
                     }
                     return (
                       <button
-                        key={d.id}
+                        key={d.name}
                         type="button"
                         onClick={() =>
                           navigateWithHistory(
                             d.name,
                             "dish",
-                            `/restaurants/${d.restaurant_id}?dish=${d.id}`
+                            `/browse?dish=${encodeURIComponent(d.name)}`
                           )
                         }
                         className={`flex min-h-[56px] w-full items-center gap-3 rounded-[16px] p-3 text-left shadow-sm ${
@@ -383,12 +430,11 @@ export default function SearchPage() {
                           sizes="44px"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-[var(--ink)]">
+                          <p className="truncate text-sm font-extrabold text-[var(--ink)]">
                             <HighlightMatch text={d.name} query={query} />
                           </p>
                           <p className="truncate text-xs text-[var(--ink-2)]">
-                            {d.restaurant_name} • ₹{d.price}
-                            {!d.restaurant_is_open ? " • Closed" : ""}
+                            Dish • From ₹{d.minPrice} • View top-rated places
                           </p>
                         </div>
                       </button>
@@ -463,7 +509,7 @@ export default function SearchPage() {
                           navigateWithHistory(
                             c.name,
                             "cuisine",
-                            `/?cuisine=${encodeURIComponent(c.name)}`
+                            `/browse?cuisine=${encodeURIComponent(c.name)}`
                           )
                         }
                         className={`flex min-h-[52px] w-full items-center gap-3 rounded-[16px] p-3 text-left shadow-sm ${

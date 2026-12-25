@@ -228,18 +228,16 @@ export default function HomePage() {
         </div>
         <div className="mt-2.5 flex gap-3 overflow-x-auto pb-1">
           {CATEGORIES.map((cat) => {
-            const active = selectedCuisine === cat.name;
+            const href =
+              cat.name === "Biryani"
+                ? `/browse?dish=${encodeURIComponent(cat.name)}`
+                : `/browse?cuisine=${encodeURIComponent(cat.name)}`;
             return (
-              <button
+              <Link
                 key={cat.name}
-                type="button"
-                onClick={() =>
-                  setSelectedCuisine((prev) => (prev === cat.name ? undefined : cat.name))
-                }
-                style={{
-                  backgroundColor: active ? "var(--orange)" : cat.bg,
-                }}
-                className="flex w-24 shrink-0 flex-col items-center rounded-[18px] p-2 text-center shadow-sm"
+                href={href}
+                style={{ backgroundColor: cat.bg }}
+                className="flex w-24 shrink-0 flex-col items-center rounded-[18px] p-2 text-center shadow-sm transition-transform active:scale-[0.98]"
               >
                 <ImageSlot
                   imageKey={cat.key}
@@ -250,7 +248,7 @@ export default function HomePage() {
                 <span className="mt-1.5 line-clamp-1 text-[11px] font-extrabold text-[var(--ink)]">
                   {cat.name}
                 </span>
-              </button>
+              </Link>
             );
           })}
         </div>
