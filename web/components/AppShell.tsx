@@ -38,14 +38,14 @@ export function AppShell({
     <div
       className={
         fullHeightMobile
-          ? "h-dvh overflow-hidden bg-[var(--bg)] lg:h-auto lg:min-h-screen lg:overflow-visible lg:pb-32"
+          ? "h-dvh overflow-hidden bg-[var(--bg)]"
           : "min-h-screen overflow-x-hidden bg-[var(--bg)] pb-32"
       }
     >
       <div
-        className={`mx-auto w-full min-w-0 px-3 sm:px-4 ${
-          fullHeightMobile ? "h-full pt-2.5 lg:h-auto lg:pt-3" : "pt-3"
-        } ${wideDesktop ? "max-w-[430px] md:max-w-[768px] lg:max-w-[1220px]" : "max-w-[430px]"}`}
+        className={`mx-auto w-full max-w-[430px] min-w-0 px-3 sm:px-4 ${
+          fullHeightMobile ? "h-full pt-2.5" : "pt-3"
+        }`}
       >
         {children}
       </div>

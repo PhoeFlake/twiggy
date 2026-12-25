@@ -236,7 +236,7 @@ export default function GeniePage() {
 
   if (isLoading || !user) {
     return (
-      <AppShell wideDesktop hideCartBar fullHeightMobile>
+      <AppShell hideCartBar fullHeightMobile>
         <SkeletonCard rows={3} />
       </AppShell>
     );
@@ -297,11 +297,10 @@ export default function GeniePage() {
   );
 
   return (
-    <AppShell wideDesktop hideCartBar fullHeightMobile>
-      <div className="flex h-full min-w-0 flex-col lg:grid lg:h-auto lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)] lg:gap-4">
-        {/* LEFT COLUMN (Desktop) / FULL-HEIGHT COLUMN (Mobile < 1024px) */}
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 lg:flex-none lg:gap-3">
-          {/* Compact Mood Header (includes mute button on < 1024px) */}
+    <AppShell hideCartBar fullHeightMobile>
+      <div className="flex h-full min-w-0 flex-col">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+          {/* Compact Mood Header with mute toggle */}
           <div className="shrink-0">
             <GenieFace
               mood={mood}
@@ -318,7 +317,7 @@ export default function GeniePage() {
                   type="button"
                   onClick={() => setVoiceOutput((v) => !v)}
                   aria-label={voiceOutput ? "Mute Genie voice" : "Enable Genie voice replies"}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/70 text-[var(--ink)] lg:hidden"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/70 text-[var(--ink)]"
                 >
                   {voiceOutput ? (
                     <Volume2 className="h-4 w-4" />
@@ -330,12 +329,12 @@ export default function GeniePage() {
             />
           </div>
 
-          {/* One-row horizontal step strip (< 1024px) -> opens Activity trace bottom sheet */}
+          {/* One-row horizontal step strip -> opens Activity trace bottom sheet */}
           <button
             type="button"
             data-testid="step-strip"
             onClick={() => setActiveSheet("trace")}
-            className="flex min-h-[40px] w-full min-w-0 shrink-0 items-center justify-between gap-2 rounded-full bg-white px-3.5 py-1.5 text-left shadow-sm lg:hidden"
+            className="flex min-h-[40px] w-full min-w-0 shrink-0 items-center justify-between gap-2 rounded-full bg-white px-3.5 py-1.5 text-left shadow-sm"
           >
             <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap">
               <span
@@ -361,7 +360,7 @@ export default function GeniePage() {
           </button>
 
           {/* Scrolling chat area */}
-          <div className="min-h-0 min-w-0 flex-1 space-y-2.5 overflow-y-auto rounded-[20px] bg-white p-3.5 shadow-sm lg:max-h-[540px] lg:flex-none lg:p-4">
+          <div className="min-h-0 min-w-0 flex-1 space-y-2.5 overflow-y-auto rounded-[20px] bg-white p-3.5 shadow-sm">
             {mood === "blocked" && !streaming ? (
               <div className="rounded-[16px] bg-[var(--coral)]/45 p-3.5 text-xs text-[var(--ink)]">
                 <p className="break-words font-extrabold text-[var(--coral-ink)]">
@@ -480,12 +479,12 @@ export default function GeniePage() {
             <div ref={chatEndRef} />
           </div>
 
-          {/* Cart bar above composer (< 1024px) -> opens Live cart bottom sheet */}
+          {/* Cart bar above composer -> opens Live cart bottom sheet */}
           <button
             type="button"
             data-testid="genie-cart-bar"
             onClick={() => setActiveSheet("cart")}
-            className="flex min-h-[44px] w-full min-w-0 shrink-0 items-center justify-between gap-2 rounded-full bg-[var(--ink)] px-4 py-2 text-white shadow-sm lg:hidden"
+            className="flex min-h-[44px] w-full min-w-0 shrink-0 items-center justify-between gap-2 rounded-full bg-[var(--ink)] px-4 py-2 text-white shadow-sm"
           >
             <span className="flex min-w-0 items-center gap-2 text-xs font-extrabold">
               <ShoppingBag className="h-4 w-4 shrink-0 text-[var(--honey)]" />
@@ -501,14 +500,14 @@ export default function GeniePage() {
             </span>
           </button>
 
-          {/* Pinned Composer (padded for safe area + floating TabBar on < 1024px) */}
+          {/* Pinned Composer (padded for safe area + floating TabBar) */}
           <div
             style={{
               paddingBottom: keyboardOpen
                 ? "max(8px, env(safe-area-inset-bottom))"
                 : "calc(76px + env(safe-area-inset-bottom))",
             }}
-            className="shrink-0 lg:!pb-0"
+            className="shrink-0"
           >
             <form
               data-testid="genie-composer"
@@ -543,19 +542,6 @@ export default function GeniePage() {
                 disabled={streaming}
                 className="min-h-[44px] min-w-0 flex-1 rounded-full bg-[var(--bg)] px-3.5 text-sm text-[var(--ink)]"
               />
-              {/* Desktop voice toggle (hidden on mobile because it lives in the header) */}
-              <button
-                type="button"
-                onClick={() => setVoiceOutput((v) => !v)}
-                aria-label={voiceOutput ? "Mute Genie voice" : "Enable Genie voice replies"}
-                className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-full lg:flex ${
-                  voiceOutput
-                    ? "bg-[var(--sage-soft)] text-[var(--ink)]"
-                    : "bg-[var(--bg)] text-[var(--ink-2)]"
-                }`}
-              >
-                {voiceOutput ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-              </button>
               <button
                 type="submit"
                 disabled={streaming || !input.trim()}
@@ -567,41 +553,21 @@ export default function GeniePage() {
             </form>
           </div>
         </section>
-
-        {/* MIDDLE COLUMN (>= 1024px): Real-time Activity Trace */}
-        <section className="hidden min-w-0 lg:block">
-          <ActivityTrace
-            steps={steps}
-            hasApproval={Boolean(approval)}
-            hasOrder={Boolean(liveOrder)}
-          />
-          <Link
-            href="/activity"
-            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-white text-xs font-extrabold text-[var(--ink)] shadow-sm"
-          >
-            View full MCP activity history →
-          </Link>
-        </section>
-
-        {/* RIGHT COLUMN (>= 1024px): Live Cart Panel */}
-        <aside className="hidden min-w-0 lg:block">
-          <div className="rounded-[20px] bg-white p-4 shadow-sm">{cartPanelBody}</div>
-        </aside>
       </div>
 
-      {/* MOBILE BOTTOM SHEET (< 1024px): Activity Trace or Live Cart */}
+      {/* BOTTOM SHEET: Activity Trace or Live Cart */}
       {activeSheet ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={activeSheet === "trace" ? "Activity trace" : "Live cart"}
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-black/40 lg:hidden"
+          className="fixed inset-0 z-50 flex flex-col justify-end bg-black/40"
           onClick={() => setActiveSheet(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}
-            className="max-h-[80dvh] w-full overflow-y-auto rounded-t-[24px] bg-[var(--bg)] p-4 shadow-2xl"
+            className="mx-auto max-h-[80dvh] w-full max-w-[430px] overflow-y-auto rounded-t-[24px] bg-[var(--bg)] p-4 shadow-2xl"
           >
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm font-extrabold text-[var(--ink)]">
