@@ -6,6 +6,7 @@
 
 import type { Metadata } from "next";
 import { Pacifico, Poppins } from "next/font/google";
+import { TabBar } from "@/components/TabBar";
 import { Providers } from "@/lib/auth";
 import "./globals.css";
 
@@ -33,7 +34,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${poppins.variable} ${pacifico.variable}`}>
       <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <TabBar />
+        </Providers>
       </body>
     </html>
   );

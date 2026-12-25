@@ -11,7 +11,6 @@ import { ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { TabBar } from "./TabBar";
 
 export function AppShell({
   children,
@@ -65,8 +64,6 @@ export function AppShell({
           </Link>
         </div>
       ) : null}
-
-      <TabBar />
     </div>
   );
 }

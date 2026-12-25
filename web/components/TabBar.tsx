@@ -25,8 +25,16 @@ function indexForPath(pathname: string): number {
   return 0;
 }
 
-// Persist previous tab index across Next.js route mounts so the pill glides smoothly
+// Persist previous tab index across Next.js route mounts if ever remounted
 let lastCommittedTabIdx: number | null = null;
+
+function shouldHideTabBar(pathname: string): boolean {
+  return (
+    pathname === "/login" ||
+    pathname.startsWith("/search") ||
+    pathname.startsWith("/group")
+  );
+}
 
 export function TabBar() {
   const pathname = usePathname();
@@ -44,19 +52,10 @@ export function TabBar() {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  // Glide pill from previous tab to current route tab on mount / route change
+  // Sync pill when route changes externally (e.g. browser back/forward)
   useEffect(() => {
-    let raf2 = 0;
-    const raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(() => {
-        setPillIdx(activeIdx);
-        lastCommittedTabIdx = activeIdx;
-      });
-    });
-    return () => {
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
-    };
+    setPillIdx(activeIdx);
+    lastCommittedTabIdx = activeIdx;
   }, [activeIdx]);
 
   // Respect prefers-reduced-motion
@@ -80,7 +79,7 @@ export function TabBar() {
     return () => vv.removeEventListener("resize", check);
   }, []);
 
-  if (keyboardOpen) return null;
+  if (keyboardOpen || shouldHideTabBar(pathname)) return null;
 
   const fractionFromClientX = (clientX: number): number => {
     const rect = trackRef.current?.getBoundingClientRect();
@@ -173,7 +172,7 @@ export function TabBar() {
               transition:
                 dragging || reducedMotion
                   ? "none"
-                  : "transform 420ms cubic-bezier(0.25, 1.25, 0.45, 1)",
+                  : "transform 580ms cubic-bezier(0.28, 1.15, 0.36, 1)",
               backgroundColor: "var(--peach)",
               border: "1px solid rgba(190, 63, 11, 0.4)",
             }}
