@@ -153,13 +153,75 @@ export function TabBar() {
                 {tab.key === "home" ? (
                   <Home className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.6 : 2} />
                 ) : tab.key === "genie" ? (
-                  <span
+                  <svg
                     aria-hidden="true"
-                    className="flex h-[18px] items-center justify-center gap-1.5"
+                    viewBox="0 0 24 24"
+                    className="h-[22px] w-[22px]"
+                    fill="none"
                   >
-                    <span className="h-2 w-2 rounded-full bg-[var(--ink)]" />
-                    <span className="h-2 w-2 rounded-full bg-[var(--ink)]" />
-                  </span>
+                    {isActive ? (
+                      <>
+                        <defs>
+                          <radialGradient id="tab-cloche-dome" cx="35%" cy="22%" r="72%">
+                            <stop offset="0%" stopColor="#FFB15E" />
+                            <stop offset="50%" stopColor="#F58A23" />
+                            <stop offset="100%" stopColor="#D4620A" />
+                          </radialGradient>
+                          <linearGradient id="tab-cloche-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#DE6D10" />
+                            <stop offset="48%" stopColor="#FFA648" />
+                            <stop offset="100%" stopColor="#C85806" />
+                          </linearGradient>
+                        </defs>
+                        <g transform="translate(12, 12.2) rotate(-7)">
+                          <ellipse cx="0" cy="1.1" rx="8.2" ry="1.3" fill="#B54D06" opacity="0.6" />
+                          <circle cx="0" cy="-7.8" r="1.65" fill="#F58A23" />
+                          <path
+                            d="M -8.6 0 C -8.6 -4.9, -4.7 -6.9, 0 -6.9 C 4.7 -6.9, 8.6 -4.9, 8.6 0 Z"
+                            fill="url(#tab-cloche-dome)"
+                          />
+                          <path
+                            d="M -5.8 -1.8 C -5.1 -4.4, -2.7 -5.9, -0.4 -6.1 C -2.4 -5.3, -3.9 -3.7, -4.3 -1.7 Z"
+                            fill="#FFFFFF"
+                            opacity="0.48"
+                          />
+                          <rect
+                            x="-9.6"
+                            y="-0.5"
+                            width="19.2"
+                            height="2"
+                            rx="1"
+                            fill="url(#tab-cloche-rim)"
+                          />
+                        </g>
+                        <circle cx="9.1" cy="17.6" r="1.9" fill="#2A2118" />
+                        <circle cx="8.5" cy="17.0" r="0.6" fill="#FFFFFF" />
+                        <circle cx="14.9" cy="17.6" r="1.9" fill="#2A2118" />
+                        <circle cx="14.3" cy="17.0" r="0.6" fill="#FFFFFF" />
+                      </>
+                    ) : (
+                      <>
+                        <g transform="translate(12, 12.2) rotate(-7)">
+                          <circle cx="0" cy="-7.8" r="1.6" fill="currentColor" opacity="0.82" />
+                          <path
+                            d="M -8.5 0 C -8.5 -4.8, -4.7 -6.8, 0 -6.8 C 4.7 -6.8, 8.5 -4.8, 8.5 0 Z"
+                            fill="currentColor"
+                            opacity="0.82"
+                          />
+                          <rect
+                            x="-9.5"
+                            y="-0.4"
+                            width="19"
+                            height="1.9"
+                            rx="0.95"
+                            fill="currentColor"
+                          />
+                        </g>
+                        <circle cx="9.2" cy="17.6" r="1.75" fill="currentColor" />
+                        <circle cx="14.8" cy="17.6" r="1.75" fill="currentColor" />
+                      </>
+                    )}
+                  </svg>
                 ) : tab.key === "orders" ? (
                   <ReceiptText className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.6 : 2} />
                 ) : (

@@ -5,7 +5,7 @@
  */
 
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Pacifico, Poppins } from "next/font/google";
 import { Providers } from "@/lib/auth";
 import "./globals.css";
 
@@ -13,6 +13,13 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "600", "800"],
   variable: "--font-poppins",
+  display: "swap",
+});
+
+const pacifico = Pacifico({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-pacifico",
   display: "swap",
 });
 
@@ -24,7 +31,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={`${poppins.variable} ${pacifico.variable}`}>
       <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
         <Providers>{children}</Providers>
       </body>

@@ -8,18 +8,21 @@
 
 import { HelpCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ImageSlot } from "@/components/ImageSlot";
 import { ErrorBanner } from "@/components/Indicators";
+import { TwiggySplash } from "@/components/TwiggySplash";
 import { API_BASE, ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { DietType } from "@/lib/types";
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"] as const;
+const SPLASH_SEEN_KEY = "twiggy_splash_seen";
 
 export default function LoginPage() {
   const router = useRouter();
   const { setSession } = useAuth();
+  const [showSplash, setShowSplash] = useState(true);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,10 +33,30 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Pre-warm free-tier backend while user types credentials
+  // Skip splash if already played this browser session, and pre-warm backend
   useEffect(() => {
+    try {
+      if (sessionStorage.getItem(SPLASH_SEEN_KEY) === "1") {
+        setShowSplash(false);
+      }
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
     fetch(`${API_BASE}/health`).catch(() => {});
   }, []);
+
+  const handleSplashComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem(SPLASH_SEEN_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+    setShowSplash(false);
+  }, []);
+
+  if (showSplash) {
+    return <TwiggySplash onComplete={handleSplashComplete} />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
