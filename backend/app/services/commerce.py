@@ -168,6 +168,88 @@ def _restaurant_eta_and_fee(
     return eta, fee, round(dist_km, 2)
 
 
+_GENERIC_QUERY_WORDS: frozenset[str] = frozenset(
+    {
+        "light",
+        "lunch",
+        "dinner",
+        "breakfast",
+        "brunch",
+        "snack",
+        "snacks",
+        "meal",
+        "meals",
+        "food",
+        "dish",
+        "dishes",
+        "something",
+        "anything",
+        "spicy",
+        "hot",
+        "teekha",
+        "masaledar",
+        "mild",
+        "bland",
+        "quick",
+        "fast",
+        "cheap",
+        "budget",
+        "healthy",
+        "tasty",
+        "good",
+        "best",
+        "non-veg",
+        "nonveg",
+        "non",
+        "veg",
+        "vegetarian",
+        "jain",
+        "option",
+        "options",
+        "under",
+        "within",
+        "for",
+        "the",
+        "and",
+        "with",
+        "some",
+        "any",
+        "open",
+        "restaurant",
+        "restaurants",
+    }
+)
+
+
+def _interpret_query(
+    q: str | None,
+) -> tuple[str | None, list[str], int | None, int | None, bool]:
+    """Extract real food keywords vs. meal/spice descriptors from free-text query."""
+    if not q or not q.strip():
+        return None, [], None, None, False
+    raw = q.strip().lower()
+    raw_words = [w.strip(".,!?;:\"'()") for w in raw.split()]
+    raw_words = [w for w in raw_words if w]
+
+    spice_min: int | None = None
+    inferred_spice_max: int | None = None
+    prefer_light = False
+
+    if any(w in ("spicy", "hot", "teekha", "masaledar") for w in raw_words):
+        spice_min = 2
+    if "not spicy" in raw or "less spicy" in raw or any(w in ("mild", "bland") for w in raw_words):
+        inferred_spice_max = 1
+        spice_min = None
+    if any(w in ("light", "healthy") for w in raw_words):
+        prefer_light = True
+
+    food_tokens = [w for w in raw_words if len(w) >= 2 and w not in _GENERIC_QUERY_WORDS]
+    if not food_tokens:
+        return None, [], spice_min, inferred_spice_max, prefer_light
+    effective_q = " ".join(food_tokens)
+    return effective_q, food_tokens, spice_min, inferred_spice_max, prefer_light
+
+
 def search_restaurants_for_user(
     db: Session,
     user_id: str,
@@ -201,11 +283,11 @@ def search_restaurants_for_user(
         stmt = stmt.where(Restaurant.rating >= min_rating)
 
     restaurants = list(db.scalars(stmt).all())
-    q_lower = q.strip().lower() if q and q.strip() else None
-    q_tokens = (
-        [t for t in q_lower.split() if len(t) >= 3 and t not in ("the", "for", "and", "with")]
-        if q_lower
-        else []
+    q_lower, q_tokens, spice_min, inferred_spice_max, prefer_light = _interpret_query(q)
+    eff_spice_max = (
+        min(spice_max, inferred_spice_max)
+        if spice_max is not None and inferred_spice_max is not None
+        else (spice_max if spice_max is not None else inferred_spice_max)
     )
     cuisine_lower = cuisine.strip().lower() if cuisine and cuisine.strip() else None
 
@@ -248,7 +330,9 @@ def search_restaurants_for_user(
                     continue
                 if max_price is not None and dish.price > max_price:
                     continue
-                if spice_max is not None and dish.spice_level > spice_max:
+                if eff_spice_max is not None and dish.spice_level > eff_spice_max:
+                    continue
+                if spice_min is not None and dish.spice_level < spice_min:
                     continue
                 d_name = dish.name.lower()
                 dish_matches_q = q_lower is not None and (
@@ -262,7 +346,7 @@ def search_restaurants_for_user(
                 matching_dishes.append(dish)
 
             has_dish_filter = any(
-                x is not None for x in (q_lower, veg, max_price, spice_max)
+                x is not None for x in (q_lower, veg, max_price, eff_spice_max, spice_min)
             )
             if has_dish_filter and not matching_dishes:
                 continue
@@ -276,7 +360,12 @@ def search_restaurants_for_user(
             if max_eta is not None and eta > max_eta:
                 continue
 
-            sample_pool.sort(key=lambda d: (-d.rating, d.price))
+            if prefer_light:
+                sample_pool.sort(key=lambda d: (d.spice_level > 2, d.price, -d.rating))
+            elif spice_min is not None:
+                sample_pool.sort(key=lambda d: (-d.spice_level, -d.rating, d.price))
+            else:
+                sample_pool.sort(key=lambda d: (-d.rating, d.price))
             if rest.description_flagged:
                 flagged.append(rest.id)
 
