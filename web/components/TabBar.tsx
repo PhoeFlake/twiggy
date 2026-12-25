@@ -144,7 +144,7 @@ export function TabBar() {
   return (
     <div
       style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
-      className="pointer-events-none fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/95 to-transparent px-4 pt-4"
+      className="pointer-events-none fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/95 to-transparent px-4 pt-4"
     >
       <nav
         aria-label="Primary navigation"

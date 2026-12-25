@@ -69,7 +69,7 @@ export function RazorpayModal({
       aria-modal="true"
       aria-label="Razorpay Checkout"
       onClick={onClose}
-      className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-[430px] -translate-x-1/2 flex-col justify-end bg-black/45 px-3"
+      className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-[480px] -translate-x-1/2 flex-col justify-end bg-black/45 px-3"
     >
       <div
         onClick={(e) => e.stopPropagation()}

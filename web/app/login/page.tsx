@@ -89,7 +89,7 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 py-8">
-      <div className="w-full max-w-[430px]">
+      <div className="w-full max-w-[480px]">
         {/* Bright orange brand header */}
         <section className="overflow-hidden rounded-[22px] bg-[var(--orange)] p-5 text-[var(--ink)] shadow-sm">
           <div className="flex items-center justify-between">

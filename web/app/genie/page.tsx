@@ -515,7 +515,7 @@ export default function GeniePage() {
           role="dialog"
           aria-modal="true"
           aria-label={activeSheet === "trace" ? "Activity trace" : "Live cart"}
-          className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-[430px] -translate-x-1/2 flex-col justify-end overflow-hidden bg-black/35 px-3"
+          className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-[480px] -translate-x-1/2 flex-col justify-end overflow-hidden bg-black/35 px-3"
           onClick={() => setActiveSheet(null)}
         >
           <div

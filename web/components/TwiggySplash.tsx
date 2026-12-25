@@ -275,7 +275,7 @@ export function TwiggySplash({ onComplete }: TwiggySplashProps) {
         fading ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div className="relative flex h-full w-full max-w-[430px] flex-col items-center justify-center px-6">
+      <div className="relative flex h-full w-full max-w-[480px] flex-col items-center justify-center px-6">
         <svg
           id="twiggy-splash-svg"
           viewBox="0 0 320 260"

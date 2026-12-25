@@ -48,37 +48,37 @@ export function AppShell({
       }
     >
       <div
-        className={`mx-auto w-full max-w-[430px] min-w-0 px-3 sm:px-4 ${
-          fullHeightMobile ? "flex h-full flex-col pt-2" : "pt-2.5"
+        className={`mx-auto w-full max-w-[480px] min-w-0 px-4 ${
+          fullHeightMobile ? "flex h-full flex-col pt-2.5" : "pt-3"
         }`}
       >
         {/* Subtle Twiggy Brand Header */}
         <header
-          className={`flex shrink-0 items-center justify-between border-b border-[#2A2118]/8 pb-2.5 ${
-            fullHeightMobile ? "mb-2" : "mb-3"
+          className={`flex shrink-0 items-center justify-between border-b border-[#2A2118]/10 pb-3 ${
+            fullHeightMobile ? "mb-2" : "mb-3.5"
           }`}
         >
-          <Link href="/" className="flex items-center gap-1.5">
-            <svg viewBox="0 0 28 24" className="h-4 w-5 shrink-0" fill="none" aria-hidden="true">
+          <Link href="/" className="flex items-center gap-2">
+            <svg viewBox="0 0 28 24" className="h-5 w-6 shrink-0" fill="none" aria-hidden="true">
               <circle cx="14" cy="4.5" r="2.2" fill="#F58A23" />
               <path d="M3.5 17C3.5 11.2 8.2 7 14 7C19.8 7 24.5 11.2 24.5 17H3.5Z" fill="#F58A23" />
               <rect x="2" y="17.8" width="24" height="2.6" rx="1.3" fill="#D4620A" />
             </svg>
-            <span className="svg-script-wordmark text-[19px] leading-none tracking-wide text-[var(--ink)]">
+            <span className="svg-script-wordmark text-[22px] leading-none tracking-wide text-[var(--ink)]">
               twiggy
             </span>
           </Link>
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-2">
             <Link
               href="/location"
-              className="max-w-[165px] truncate rounded-full bg-[#2A2118]/6 px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink)] hover:bg-[#2A2118]/10"
+              className="max-w-[190px] truncate rounded-full bg-[#2A2118]/7 px-3.5 py-1.5 text-[11px] font-extrabold text-[var(--ink)] hover:bg-[#2A2118]/12"
             >
               {addressLabel}
             </Link>
             <Link
               href="/cart"
               aria-label={itemCount > 0 ? `View cart (${itemCount} items)` : "View cart"}
-              className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2A2118]/8 text-[var(--ink)] hover:bg-[#2A2118]/14"
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2A2118]/8 text-[var(--ink)] hover:bg-[#2A2118]/14"
             >
               <ShoppingBag className="h-4 w-4" />
               {itemCount > 0 ? (
@@ -102,7 +102,7 @@ export function AppShell({
         <div className="fixed bottom-[86px] left-0 right-0 z-30 px-4">
           <Link
             href="/cart"
-            className="mx-auto flex max-w-[408px] items-center justify-between rounded-full bg-[var(--ink)] px-5 py-3 text-white shadow-lg"
+            className="mx-auto flex max-w-[448px] items-center justify-between rounded-full bg-[var(--ink)] px-5 py-3 text-white shadow-lg"
           >
             <span className="flex items-center gap-2 text-sm font-extrabold">
               <ShoppingBag className="h-4 w-4 text-[var(--honey)]" />
