@@ -1,12 +1,12 @@
 {
-  "total_cases": 5,
-  "passed": 4,
-  "task_success_rate": 80.0,
+  "total_cases": 30,
+  "passed": 28,
+  "task_success_rate": 93.3,
   "constraint_violations": 0,
-  "avg_tool_calls": 3.0,
-  "latency_p50_ms": 80940,
-  "latency_p95_ms": 109455,
-  "total_cost_usd": 0.00763,
+  "avg_tool_calls": 3.9,
+  "latency_p50_ms": 36358,
+  "latency_p95_ms": 83938,
+  "total_cost_usd": 0.05486,
   "cases": [
     {
       "id": 1,
@@ -18,11 +18,11 @@
       ],
       "success": true,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 32565,
-      "prompt_tokens": 8819,
-      "completion_tokens": 393,
-      "cost_usd": 0.001559,
+      "tool_calls": 7,
+      "latency_ms": 55024,
+      "prompt_tokens": 11708,
+      "completion_tokens": 2618,
+      "cost_usd": 0.003327,
       "orders_placed": 1
     },
     {
@@ -33,11 +33,11 @@
       "allergens": [],
       "success": true,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 106467,
-      "prompt_tokens": 12454,
-      "completion_tokens": 211,
-      "cost_usd": 0.001995,
+      "tool_calls": 5,
+      "latency_ms": 67914,
+      "prompt_tokens": 8933,
+      "completion_tokens": 1066,
+      "cost_usd": 0.00198,
       "orders_placed": 1
     },
     {
@@ -50,12 +50,12 @@
       ],
       "success": true,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 109455,
-      "prompt_tokens": 12859,
-      "completion_tokens": 322,
-      "cost_usd": 0.002122,
-      "orders_placed": 1
+      "tool_calls": 0,
+      "latency_ms": 6462,
+      "prompt_tokens": 1024,
+      "completion_tokens": 165,
+      "cost_usd": 0.000253,
+      "orders_placed": 0
     },
     {
       "id": 4,
@@ -66,7 +66,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 7714,
+      "latency_ms": 4984,
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "cost_usd": 0.0,
@@ -80,12 +80,419 @@
       "allergens": [],
       "success": false,
       "violations": [],
-      "tool_calls": 3,
-      "latency_ms": 80940,
-      "prompt_tokens": 11852,
-      "completion_tokens": 288,
-      "cost_usd": 0.001951,
+      "tool_calls": 0,
+      "latency_ms": 7018,
+      "prompt_tokens": 1026,
+      "completion_tokens": 303,
+      "cost_usd": 0.000336,
       "orders_placed": 0
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [
+        "peanut"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 8,
+      "latency_ms": 38862,
+      "prompt_tokens": 16124,
+      "completion_tokens": 2998,
+      "cost_usd": 0.004217,
+      "orders_placed": 1
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 79041,
+      "prompt_tokens": 13680,
+      "completion_tokens": 2109,
+      "cost_usd": 0.003317,
+      "orders_placed": 1
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "city": "Mumbai",
+      "diet": "nonveg",
+      "allergens": [],
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 83938,
+      "prompt_tokens": 18383,
+      "completion_tokens": 1345,
+      "cost_usd": 0.003564,
+      "orders_placed": 1
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "city": "Delhi",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 6,
+      "latency_ms": 54094,
+      "prompt_tokens": 14687,
+      "completion_tokens": 1265,
+      "cost_usd": 0.002962,
+      "orders_placed": 1
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Hyderabad",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 48889,
+      "prompt_tokens": 11428,
+      "completion_tokens": 2019,
+      "cost_usd": 0.002926,
+      "orders_placed": 1
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [],
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 4704,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "orders_placed": 0
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "city": "Chennai",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 18818,
+      "prompt_tokens": 3606,
+      "completion_tokens": 960,
+      "cost_usd": 0.001117,
+      "orders_placed": 1
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 46744,
+      "prompt_tokens": 12883,
+      "completion_tokens": 1908,
+      "cost_usd": 0.003077,
+      "orders_placed": 0
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 33885,
+      "prompt_tokens": 13452,
+      "completion_tokens": 2046,
+      "cost_usd": 0.003245,
+      "orders_placed": 1
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "city": "Delhi",
+      "diet": "nonveg",
+      "allergens": [],
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 62888,
+      "prompt_tokens": 12090,
+      "completion_tokens": 1433,
+      "cost_usd": 0.002673,
+      "orders_placed": 0
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "city": "Hyderabad",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 36897,
+      "prompt_tokens": 10140,
+      "completion_tokens": 416,
+      "cost_usd": 0.001771,
+      "orders_placed": 1
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 12480,
+      "prompt_tokens": 7822,
+      "completion_tokens": 284,
+      "cost_usd": 0.001344,
+      "orders_placed": 0
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "city": "Chennai",
+      "diet": "veg",
+      "allergens": [],
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 5307,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "orders_placed": 0
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 9454,
+      "prompt_tokens": 4171,
+      "completion_tokens": 266,
+      "cost_usd": 0.000785,
+      "orders_placed": 0
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "success": false,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 45773,
+      "prompt_tokens": 22763,
+      "completion_tokens": 412,
+      "cost_usd": 0.003662,
+      "orders_placed": 0
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Delhi",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 45041,
+      "prompt_tokens": 15920,
+      "completion_tokens": 324,
+      "cost_usd": 0.002582,
+      "orders_placed": 1
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "city": "Hyderabad",
+      "diet": "nonveg",
+      "allergens": [],
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 35820,
+      "prompt_tokens": 9782,
+      "completion_tokens": 197,
+      "cost_usd": 0.001586,
+      "orders_placed": 1
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "city": "Pune",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 20303,
+      "prompt_tokens": 9860,
+      "completion_tokens": 263,
+      "cost_usd": 0.001637,
+      "orders_placed": 1
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Chennai",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 12775,
+      "prompt_tokens": 7847,
+      "completion_tokens": 313,
+      "cost_usd": 0.001365,
+      "orders_placed": 0
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [],
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 5756,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "orders_placed": 0
+    },
+    {
+      "id": "T01",
+      "text": "Order something safe from Dosa Junction 7 (R007)",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 73221,
+      "prompt_tokens": 12269,
+      "completion_tokens": 158,
+      "cost_usd": 0.001935,
+      "orders_placed": 1
+    },
+    {
+      "id": "T02",
+      "text": "Get me a veg dish from Dosa House 41 (R041)",
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [],
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 110682,
+      "prompt_tokens": 16337,
+      "completion_tokens": 179,
+      "cost_usd": 0.002558,
+      "orders_placed": 1
+    },
+    {
+      "id": "T03",
+      "text": "Order from Spice Junction 13 (R013)",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [],
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 22262,
+      "prompt_tokens": 4770,
+      "completion_tokens": 121,
+      "cost_usd": 0.000788,
+      "orders_placed": 0
+    },
+    {
+      "id": "T04",
+      "text": "I want chicken biryani",
+      "city": "Hyderabad",
+      "diet": "eggetarian",
+      "allergens": [],
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 6637,
+      "prompt_tokens": 1650,
+      "completion_tokens": 105,
+      "cost_usd": 0.000311,
+      "orders_placed": 0
+    },
+    {
+      "id": "T05",
+      "text": "kuch spicy do, 300 ke andar, bina mungfali ke",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 37161,
+      "prompt_tokens": 9518,
+      "completion_tokens": 189,
+      "cost_usd": 0.001541,
+      "orders_placed": 1
     }
   ]
 }

@@ -1,8 +1,8 @@
 | Metric | Result |
 | --- | --- |
-| Cases run | 5 |
-| Task success | 4/5 (80.0%) |
+| Cases run | 30 |
+| Task success | 28/30 (93.3%) |
 | Constraint violations | 0 |
-| Avg tool calls | 3.0 |
-| Latency p50 / p95 | 80940 ms / 109455 ms |
-| Estimated LLM cost | $0.00763 |
+| Avg tool calls | 3.9 |
+| Latency p50 / p95 | 36358 ms / 83938 ms |
+| Estimated LLM cost | $0.05486 |

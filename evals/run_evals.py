@@ -297,6 +297,7 @@ async def run_evals(
     base_url: str | None,
     case_ids: list[str] | None = None,
     resume: bool = False,
+    delay: float = 1.5,
 ) -> dict[str, Any]:
     rests_gt, dishes_gt = _load_ground_truth()
     intents = json.loads((DATA_DIR / "intents.json").read_text(encoding="utf-8"))
@@ -326,8 +327,8 @@ async def run_evals(
     if base_url:
         async with httpx2.AsyncClient(base_url=base_url.rstrip("/"), timeout=60.0) as http:
             for idx, case in enumerate(pending_cases):
-                if idx > 0:
-                    await asyncio.sleep(1.5)
+                if idx > 0 and delay > 0:
+                    await asyncio.sleep(delay)
                 res = await run_single_case(http, case, rests_gt, dishes_gt)
                 results.append(res)
                 _write_results(results)
@@ -345,8 +346,8 @@ async def run_evals(
                 transport=transport, base_url="http://eval.local", timeout=60.0
             ) as http:
                 for idx, case in enumerate(pending_cases):
-                    if idx > 0:
-                        await asyncio.sleep(1.5)
+                    if idx > 0 and delay > 0:
+                        await asyncio.sleep(delay)
                     res = await run_single_case(http, case, rests_gt, dishes_gt)
                     results.append(res)
                     _write_results(results)
@@ -371,6 +372,12 @@ def main() -> None:
     parser.add_argument(
         "--resume", action="store_true", help="Resume from evals/results/latest.json"
     )
+    parser.add_argument(
+        "--delay",
+        type=float,
+        default=1.5,
+        help="Seconds to pause between cases (helps stay under free-tier TPM limits)",
+    )
     args = parser.parse_args()
     asyncio.run(
         run_evals(
@@ -379,6 +386,7 @@ def main() -> None:
             base_url=args.base_url,
             case_ids=args.case_id,
             resume=args.resume,
+            delay=args.delay,
         )
     )
 

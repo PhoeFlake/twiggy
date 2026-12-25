@@ -244,8 +244,8 @@ def _create_default_llm(model_override: str | None = None) -> Any:
         api_key=settings.llm_api_key or "missing-key",
         base_url=settings.llm_base_url,
         temperature=0,
-        timeout=20,
-        max_retries=1,
+        timeout=25,
+        max_retries=3,
     )
 
 

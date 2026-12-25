@@ -165,16 +165,18 @@ uv run python ../evals/run_evals.py --limit 25
 # Supports --resume for free-tier rate limits and --base-url https://... for deployed testing
 ```
 
-### Latest Verified Results (`evals/results/latest.md`)
+### Latest Verified Results ([evals/results/latest.md](evals/results/latest.md))
 
-*(Live Groq + Neon eval runs; 15 sample intents #26–40 are kept held out.)*
+*(Full 30-case live Groq + Neon eval run: first 25 sample intents + 5 custom guardrail traps `T01–T05`; sample intents #26–40 remain held out. Because Groq's free tier enforces 100 RPD per model, cases 1–15 ran on `openai/gpt-oss-120b` and cases 16–25 + `T01–T05` resumed via `--resume --delay 12` on `qwen/qwen3.8-27b`. Latency includes free-tier 8,000 TPM retry backoff.)*
 
-| Metric | Phase 4 Initial (10 cases, `gpt-oss-20b`) | Post-Fix Run (21/21 before 100 RPD cap, `gpt-oss-20b`) |
-| --- | --- | --- |
-| Cases completed | 10 | 21 |
-| Task success | 9/10 (90.0%) | 21/21 (100.0%) |
-| Constraint violations | 0 | 0 |
-| Avg tool calls | 3.1 | 2.8 |
+| Metric | Result (30 cases: 25 intents + 5 traps) |
+| --- | --- |
+| Cases run | 30 |
+| Task success | 28/30 (93.3%) *(5/5 on custom traps `T01–T05`)* |
+| Constraint violations | 0 |
+| Avg tool calls | 3.9 |
+| Latency p50 / p95 | 36,358 ms / 83,938 ms |
+| Estimated LLM cost | $0.05486 |
 
 ---
 
