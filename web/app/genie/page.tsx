@@ -505,7 +505,7 @@ export default function GeniePage() {
             style={{
               paddingBottom: keyboardOpen
                 ? "max(8px, env(safe-area-inset-bottom))"
-                : "calc(76px + env(safe-area-inset-bottom))",
+                : "calc(86px + env(safe-area-inset-bottom))",
             }}
             className="shrink-0"
           >
@@ -555,19 +555,19 @@ export default function GeniePage() {
         </section>
       </div>
 
-      {/* BOTTOM SHEET: Activity Trace or Live Cart */}
+      {/* BOTTOM SHEET: Activity Trace or Live Cart (contained strictly inside 430px shell) */}
       {activeSheet ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={activeSheet === "trace" ? "Activity trace" : "Live cart"}
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-black/40"
+          className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-[430px] -translate-x-1/2 flex-col justify-end overflow-hidden bg-black/35 px-3"
           onClick={() => setActiveSheet(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}
-            className="mx-auto max-h-[80dvh] w-full max-w-[430px] overflow-y-auto rounded-t-[24px] bg-[var(--bg)] p-4 shadow-2xl"
+            style={{ marginBottom: "max(12px, env(safe-area-inset-bottom))" }}
+            className="max-h-[78dvh] w-full overflow-y-auto rounded-[24px] bg-[var(--bg)] p-4 shadow-2xl"
           >
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm font-extrabold text-[var(--ink)]">

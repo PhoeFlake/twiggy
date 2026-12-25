@@ -103,11 +103,11 @@ export function TabBar() {
   return (
     <div
       style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
-      className="pointer-events-none fixed bottom-0 left-0 right-0 z-40 px-4"
+      className="pointer-events-none fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/95 to-transparent px-4 pt-4"
     >
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto mx-auto max-w-[408px] rounded-full border border-[var(--ink)]/15 bg-white/85 p-1.5 shadow-lg backdrop-blur-md"
+        className="pointer-events-auto mx-auto w-full rounded-full border border-[var(--ink)]/15 bg-white/90 p-1.5 shadow-lg backdrop-blur-md"
       >
         <div
           ref={trackRef}
