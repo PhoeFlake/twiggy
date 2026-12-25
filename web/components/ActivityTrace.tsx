@@ -99,29 +99,31 @@ export function ActivityTrace({
                 }}
                 className="rounded-[14px] p-3"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <span
                       style={{ backgroundColor: style.bg, color: style.text }}
-                      className="rounded-full px-2 py-0.5 text-[11px] font-extrabold"
+                      className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold"
                     >
                       {style.label}
                     </span>
                     {step.actor === "safety" && !isBlocked ? (
-                      <CheckCircle2 className="h-4 w-4 text-[var(--veg)]" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--veg)]" />
                     ) : null}
                     {isBlocked ? (
-                      <ShieldAlert className="h-4 w-4 text-[var(--coral-ink)]" />
+                      <ShieldAlert className="h-4 w-4 shrink-0 text-[var(--coral-ink)]" />
                     ) : null}
                   </div>
                   {step.tool ? (
-                    <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-2)]">
+                    <code className="max-w-[55%] truncate rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-2)]">
                       {step.tool}
                     </code>
                   ) : null}
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-[var(--ink)]">{step.label}</p>
-                <p className="mt-0.5 text-[11px] text-[var(--ink-2)]">
+                <p className="mt-1.5 break-words text-xs font-semibold text-[var(--ink)]">
+                  {step.label}
+                </p>
+                <p className="mt-0.5 break-words text-[11px] text-[var(--ink-2)]">
                   {step.detail}
                   {step.ms !== undefined ? ` (${step.ms} ms)` : ""}
                 </p>
