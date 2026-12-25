@@ -29,6 +29,10 @@ export const metadata: Metadata = {
   title: "Twiggy Genie — Food Delivery with Safe AI Ordering",
   description:
     "Order food across 6 Indian cities with verified diet, allergen, and budget guardrails powered by MCP.",
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
