@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="knobGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFD9A0"/>
+      <stop offset="40%" stop-color="#F8952B"/>
+      <stop offset="100%" stop-color="#CC5808"/>
+    </radialGradient>
+
+    <radialGradient id="domeGrad" cx="34%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FFBD6E"/>
+      <stop offset="42%" stop-color="#F58A23"/>
+      <stop offset="82%" stop-color="#DE6D0E"/>
+      <stop offset="100%" stop-color="#C95606"/>
+    </radialGradient>
+
+    <linearGradient id="glossGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5E6" stop-opacity="0.82"/>
+      <stop offset="65%" stop-color="#FFE0B5" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFD091" stop-opacity="0.0"/>
+    </linearGradient>
+
+    <linearGradient id="rimTopGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFB96B"/>
+      <stop offset="45%" stop-color="#F58A23"/>
+      <stop offset="100%" stop-color="#D46008"/>
+    </linearGradient>
+
+    <radialGradient id="undersideGrad" cx="50%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#8A3402"/>
+      <stop offset="55%" stop-color="#B84B06"/>
+      <stop offset="100%" stop-color="#D9670E"/>
+    </radialGradient>
+
+    <radialGradient id="socketGrad" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#FFF9F0"/>
+      <stop offset="68%" stop-color="#FCE7CC"/>
+      <stop offset="100%" stop-color="#F3CCA0"/>
+    </radialGradient>
+
+    <radialGradient id="eyeGrad" cx="55%" cy="72%" r="65%">
+      <stop offset="0%" stop-color="#4B3423"/>
+      <stop offset="55%" stop-color="#2A1C12"/>
+      <stop offset="100%" stop-color="#190F09"/>
+    </radialGradient>
+
+    <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <g transform="translate(256, 266) scale(1.14) translate(-256, -242)">
+    <!-- Cloche Knob -->
+    <ellipse cx="256" cy="118" rx="28" ry="24" fill="url(#knobGrad)" stroke="#C2520A" stroke-width="6"/>
+    <ellipse cx="248" cy="110" rx="10" ry="6.5" transform="rotate(-20 248 110)" fill="#FFF2DC" opacity="0.72"/>
+
+    <!-- Cloche Dome -->
+    <path d="M 88 282 C 88 170, 162 134, 256 134 C 350 134, 424 170, 424 282 Z"
+          fill="url(#domeGrad)" stroke="#C2520A" stroke-width="7" stroke-linejoin="round"/>
+
+    <!-- Curved Specular Highlight on Dome -->
+    <path d="M 118 244 C 122 188, 164 156, 220 148 C 184 166, 154 202, 146 248 Z"
+          fill="url(#glossGrad)" filter="url(#softBlur)"/>
+
+    <!-- Flared Rim Outer Lip -->
+    <path d="M 64 294 C 64 258, 148 244, 256 244 C 364 244, 448 258, 448 294 C 448 330, 368 348, 256 348 C 144 348, 64 330, 64 294 Z"
+          fill="url(#rimTopGrad)" stroke="#C2520A" stroke-width="7" stroke-linejoin="round"/>
+
+    <!-- Subtle bright rim ridge highlight -->
+    <path d="M 92 275 C 142 256, 200 251, 256 251 C 312 251, 370 256, 420 275"
+          fill="none" stroke="#FFD6A0" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+
+    <!-- Concave Dark-Orange Underside -->
+    <ellipse cx="256" cy="304" rx="164" ry="31" fill="url(#undersideGrad)"/>
+
+    <!-- Subtle shadow band under rim lip -->
+    <path d="M 112 294 C 154 274, 358 274, 400 294" fill="none" stroke="#732900" stroke-width="6" stroke-linecap="round" opacity="0.45"/>
+
+    <!-- Left Eye Socket + Glossy Espresso Eye -->
+    <g transform="translate(202, 330)">
+      <ellipse cx="0" cy="2" rx="38" ry="43" fill="url(#socketGrad)"/>
+      <ellipse cx="0" cy="0" rx="26" ry="32" fill="url(#eyeGrad)"/>
+      <circle cx="-8.5" cy="-11" r="8.5" fill="#FFFFFF"/>
+      <circle cx="8" cy="12" r="3.5" fill="#FFF3E2" opacity="0.72"/>
+    </g>
+
+    <!-- Right Eye Socket + Glossy Espresso Eye -->
+    <g transform="translate(310, 330)">
+      <ellipse cx="0" cy="2" rx="38" ry="43" fill="url(#socketGrad)"/>
+      <ellipse cx="0" cy="0" rx="26" ry="32" fill="url(#eyeGrad)"/>
+      <circle cx="-8.5" cy="-11" r="8.5" fill="#FFFFFF"/>
+      <circle cx="8" cy="12" r="3.5" fill="#FFF3E2" opacity="0.72"/>
+    </g>
+  </g>
+</svg>
