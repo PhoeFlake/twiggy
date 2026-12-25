@@ -36,6 +36,9 @@ export default function RestaurantMenuPage() {
     if (typeof window !== "undefined") {
       const target = new URLSearchParams(window.location.search).get("dish");
       if (target) setHighlightDishId(target);
+      if (sessionStorage.getItem("twiggy_home_veg_only") === "1") {
+        setVegChip(true);
+      }
     }
   }, []);
 

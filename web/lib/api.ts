@@ -224,7 +224,8 @@ export const api = {
 
   getActivity: (limit = 50) => apiFetch<ActivityRow[]>(`/api/me/activity?limit=${limit}`),
 
-  getTimeSuggestions: () => apiFetch<TimeSuggestionsResponse>("/api/me/suggestions"),
+  getTimeSuggestions: (veg?: boolean) =>
+    apiFetch<TimeSuggestionsResponse>(veg ? "/api/me/suggestions?veg=true" : "/api/me/suggestions"),
 
   createGroupOrder: (payload: { restaurant_id: string; title?: string }) =>
     apiFetch<GroupOrderView>("/api/groups", {

@@ -40,8 +40,25 @@ export default function HomePage() {
     if (typeof window !== "undefined") {
       const c = new URLSearchParams(window.location.search).get("cuisine");
       if (c) setSelectedCuisine(c);
+      if (sessionStorage.getItem("twiggy_home_veg_only") === "1") {
+        setVegOnly(true);
+      }
     }
   }, []);
+
+  const toggleHomeVegOnly = () => {
+    setVegOnly((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        if (next) {
+          sessionStorage.setItem("twiggy_home_veg_only", "1");
+        } else {
+          sessionStorage.removeItem("twiggy_home_veg_only");
+        }
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -65,8 +82,8 @@ export default function HomePage() {
   });
 
   const { data: timeSuggestions } = useQuery({
-    queryKey: ["time-suggestions", user?.profile.city],
-    queryFn: () => api.getTimeSuggestions(),
+    queryKey: ["time-suggestions", user?.profile.city, vegOnly],
+    queryFn: () => api.getTimeSuggestions(vegOnly),
     enabled: Boolean(user),
   });
 
@@ -128,7 +145,7 @@ export default function HomePage() {
         {!isVegProfile ? (
           <button
             type="button"
-            onClick={() => setVegOnly((v) => !v)}
+            onClick={toggleHomeVegOnly}
             className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-extrabold transition-colors ${
               vegOnly
                 ? "border-[#2E7D32]/35 bg-[#E2F4DC] text-[#1F5E24]"

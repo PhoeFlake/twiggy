@@ -61,6 +61,7 @@ def _meal_slot_for_hour(hour_ist: int) -> tuple[str, str, tuple[str, ...]]:
 @router.get("/me/suggestions")
 def get_time_of_day_suggestions(
     hour_ist: int | None = Query(default=None, ge=0, le=23, description="IST hour override"),
+    veg: bool = Query(default=False, description="Filter suggestions to vegetarian dishes only"),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
@@ -86,6 +87,8 @@ def get_time_of_day_suggestions(
     ):
         for dish in sorted(rest.dishes, key=lambda d: (-d.rating, d.price)):
             if not dish.is_available:
+                continue
+            if veg and dish.veg_type != "veg":
                 continue
             checks = check_dish_for_user(
                 diet=profile.diet,
