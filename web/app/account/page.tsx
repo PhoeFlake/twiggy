@@ -262,7 +262,7 @@ export default function AccountPage() {
         <div>
           <label className="flex items-center gap-1.5 text-sm font-extrabold text-[var(--ink)]">
             <Phone className="h-4 w-4 text-[var(--rust)]" />
-            Delivery contact number
+            Contact number
           </label>
           <input
             type="tel"
