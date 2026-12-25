@@ -32,7 +32,13 @@ interface GenieContextValue {
   setError: React.Dispatch<React.SetStateAction<string | null>>;
   sendMessage: (
     text: string,
-    opts?: { approve?: boolean; confirmationId?: string; ackCode?: string | null },
+    opts?: {
+      approve?: boolean;
+      confirmationId?: string;
+      ackCode?: string | null;
+      paymentMode?: "pay_now" | "pay_on_delivery";
+      paymentMethod?: string | null;
+    },
   ) => Promise<void>;
   resetChat: () => void;
 }
@@ -103,7 +109,13 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
   const sendMessage = useCallback(
     async (
       text: string,
-      opts?: { approve?: boolean; confirmationId?: string; ackCode?: string | null },
+      opts?: {
+        approve?: boolean;
+        confirmationId?: string;
+        ackCode?: string | null;
+        paymentMode?: "pay_now" | "pay_on_delivery";
+        paymentMethod?: string | null;
+      },
     ) => {
       const trimmed = text.trim();
       if (!trimmed && !opts?.approve) return;
@@ -113,9 +125,14 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
 
       const userMsgId = `u-${Date.now()}`;
       const assistantMsgId = `a-${Date.now()}`;
+      const userDisplayText = opts?.approve
+        ? opts.paymentMode === "pay_now"
+          ? `Paid via ${opts.paymentMethod || "Razorpay"} — place order`
+          : "Pay on delivery — place order"
+        : trimmed;
       setMessages((prev) => [
         ...prev,
-        { id: userMsgId, role: "user", text: trimmed || "Yes, place order" },
+        { id: userMsgId, role: "user", text: userDisplayText },
         { id: assistantMsgId, role: "assistant", text: "" },
       ]);
       if (!opts?.approve) {
@@ -132,6 +149,8 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
             approve: opts?.approve,
             confirmation_id: opts?.confirmationId,
             high_value_ack_code: opts?.ackCode,
+            payment_mode: opts?.paymentMode,
+            payment_method: opts?.paymentMethod,
           },
           {
             onStep: (step) => setSteps((prev) => [...prev, step]),

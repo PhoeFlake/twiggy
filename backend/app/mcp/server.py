@@ -302,15 +302,28 @@ def build_mcp_server(session_factory: Callable[[], Session] = SessionLocal) -> M
         high_value_ack_code: Annotated[
             str | None, Field(description="Required ack_code when total > ₹2,000")
         ] = None,
+        payment_mode: Annotated[
+            str, Field(description="Payment mode: pay_now or pay_on_delivery")
+        ] = "pay_on_delivery",
+        payment_method: Annotated[
+            str | None, Field(description="Optional payment method such as UPI or Card")
+        ] = None,
     ) -> CallToolResult:
         return _run_tool(
             "place_order",
             {
                 "confirmation_id": confirmation_id,
                 "high_value_ack_code": high_value_ack_code,
+                "payment_mode": payment_mode,
+                "payment_method": payment_method,
             },
             lambda db, uid: place_order_from_preview(
-                db, uid, confirmation_id, high_value_ack_code=high_value_ack_code
+                db,
+                uid,
+                confirmation_id,
+                high_value_ack_code=high_value_ack_code,
+                payment_mode=payment_mode,
+                payment_method=payment_method,
             ),
         )
 

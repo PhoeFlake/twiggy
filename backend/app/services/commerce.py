@@ -761,6 +761,8 @@ def place_order_from_preview(
     confirmation_id: str,
     *,
     high_value_ack_code: str | None = None,
+    payment_mode: str = "pay_on_delivery",
+    payment_method: str | None = None,
 ) -> dict[str, Any]:
     """Place an order strictly from a valid, unexpired, unused, matching preview."""
     if not confirmation_id or not confirmation_id.strip():
@@ -835,6 +837,14 @@ def place_order_from_preview(
                 status_code=400,
             )
 
+    norm_mode = "pay_now" if payment_mode == "pay_now" else "pay_on_delivery"
+    norm_status = "paid" if norm_mode == "pay_now" else "pay_later"
+    norm_method = (
+        payment_method.strip()[:64]
+        if payment_method and payment_method.strip()
+        else ("UPI" if norm_mode == "pay_now" else "Cash or UPI on delivery")
+    )
+
     preview.used_at = now
     order = Order(
         user_id=user_id,
@@ -845,6 +855,9 @@ def place_order_from_preview(
         delivery_fee=cart_view["delivery_fee"],
         total=cart_view["total"],
         status="PLACED",
+        payment_mode=norm_mode,
+        payment_method=norm_method,
+        payment_status=norm_status,
         placed_at=now,
         eta_minutes_at_placement=cart_view["eta_minutes"],
     )
@@ -870,6 +883,7 @@ def serialize_order(
 ) -> dict[str, Any]:
     events = sync_order_status(db, order)
     rest = db.get(Restaurant, order.restaurant_id)
+    effective_payment_status = "paid" if order.status == "DELIVERED" else order.payment_status
     return {
         "id": order.id,
         "restaurant_id": order.restaurant_id,
@@ -881,6 +895,9 @@ def serialize_order(
         "delivery_fee": order.delivery_fee,
         "total": order.total,
         "status": order.status,
+        "payment_mode": order.payment_mode,
+        "payment_method": order.payment_method,
+        "payment_status": effective_payment_status,
         "can_cancel": order.status in CANCELLABLE_STATUSES,
         "placed_at": _ensure_utc(order.placed_at).isoformat(),
         "cancelled_at": _ensure_utc(order.cancelled_at).isoformat() if order.cancelled_at else None,

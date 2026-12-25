@@ -148,6 +148,9 @@ export interface Order {
   delivery_fee: number;
   total: number;
   status: "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
+  payment_mode?: "pay_now" | "pay_on_delivery";
+  payment_method?: string | null;
+  payment_status?: "paid" | "pay_later";
   can_cancel: boolean;
   placed_at: string;
   cancelled_at: string | null;

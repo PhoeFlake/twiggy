@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ImageSlot } from "@/components/ImageSlot";
 import { EmptyState, ErrorBanner, SkeletonCard } from "@/components/Indicators";
+import { RazorpayModal } from "@/components/RazorpayModal";
 import { ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { OrderPreviewResponse } from "@/lib/types";
@@ -27,6 +28,7 @@ export default function CartPage() {
   const [preview, setPreview] = useState<OrderPreviewResponse | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [hvConfirmed, setHvConfirmed] = useState(false);
+  const [razorpayOpen, setRazorpayOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
 
@@ -93,7 +95,10 @@ export default function CartPage() {
     }
   };
 
-  const handlePlaceOrder = async () => {
+  const handlePlaceOrder = async (
+    paymentMode: "pay_now" | "pay_on_delivery" = "pay_on_delivery",
+    paymentMethod?: string,
+  ) => {
     if (!preview) return;
     if (preview.requires_high_value_ack && !hvConfirmed) {
       setHvConfirmed(true);
@@ -105,6 +110,9 @@ export default function CartPage() {
       const order = await api.placeOrder({
         confirmation_id: preview.confirmation_id,
         high_value_ack_code: preview.requires_high_value_ack ? preview.ack_code : undefined,
+        payment_mode: paymentMode,
+        payment_method:
+          paymentMethod ?? (paymentMode === "pay_now" ? "UPI" : "Cash or UPI on delivery"),
       });
       await queryClient.invalidateQueries({ queryKey: ["cart"] });
       await queryClient.invalidateQueries({ queryKey: ["orders"] });
@@ -273,20 +281,47 @@ export default function CartPage() {
 
           {error ? <ErrorBanner message={error} /> : null}
 
-          <button
-            type="button"
-            disabled={!preview || secondsLeft === 0 || placing}
-            onClick={handlePlaceOrder}
-            className="min-h-[50px] w-full rounded-full bg-[var(--rust)] text-sm font-extrabold text-white disabled:opacity-40"
-          >
-            {placing
-              ? "Placing order..."
-              : hvConfirmed
-                ? `Yes, confirm ₹${cart.total} order`
-                : `Confirm and place order • ₹${cart.total}`}
-          </button>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={!preview || secondsLeft === 0 || placing}
+              onClick={() => {
+                if (preview?.requires_high_value_ack && !hvConfirmed) {
+                  setHvConfirmed(true);
+                  return;
+                }
+                setRazorpayOpen(true);
+              }}
+              className="min-h-[50px] rounded-full bg-[#072654] px-3 text-xs font-extrabold text-white disabled:opacity-40"
+            >
+              {placing ? "Placing..." : `Pay now • ₹${cart.total}`}
+            </button>
+            <button
+              type="button"
+              disabled={!preview || secondsLeft === 0 || placing}
+              onClick={() => handlePlaceOrder("pay_on_delivery", "Cash or UPI on delivery")}
+              className="min-h-[50px] rounded-full bg-[var(--rust)] px-3 text-xs font-extrabold text-white disabled:opacity-40"
+            >
+              {placing ? "Placing..." : "Pay on delivery"}
+            </button>
+          </div>
         </div>
       )}
+
+      <RazorpayModal
+        open={razorpayOpen && Boolean(cart)}
+        amount={cart?.total ?? 0}
+        summary={
+          cart
+            ? `${cart.restaurant?.name ?? "Twiggy"} • ${cart.items.length} item${cart.items.length > 1 ? "s" : ""}`
+            : "Twiggy Order"
+        }
+        onClose={() => setRazorpayOpen(false)}
+        onSuccess={(paymentMethod) => {
+          setRazorpayOpen(false);
+          handlePlaceOrder("pay_now", paymentMethod);
+        }}
+      />
     </AppShell>
   );
 }

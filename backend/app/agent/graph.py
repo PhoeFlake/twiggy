@@ -171,6 +171,8 @@ class GenieState(TypedDict, total=False):
     approve: bool
     confirmation_id: str | None
     high_value_ack_code: str | None
+    payment_mode: str
+    payment_method: str | None
     profile: dict[str, Any]
     usuals: list[dict[str, Any]]
     history: list[dict[str, Any]]
@@ -221,7 +223,7 @@ def _system_prompt(profile: dict[str, Any], usuals: list[dict[str, Any]]) -> str
         "is unavailable in that city, pick the closest safe match with the requested quantity and "
         "state the substitution), add it to the cart, call `preview_order`, and summarize.\n"
         "6. You do NOT have `place_order`. After calling `preview_order`, show the summary and "
-        "ask the user to confirm.\n"
+        "ask the user whether they'd like to Pay now (via Razorpay) or Pay on delivery.\n"
         "7. If the user writes in Hinglish, reply warmly in Hinglish while keeping tool arguments "
         "in English.\n"
         "8. Keep replies brief (2-4 sentences)."
@@ -252,6 +254,8 @@ async def run_genie_turn(
     approve: bool = False,
     confirmation_id: str | None = None,
     high_value_ack_code: str | None = None,
+    payment_mode: str = "pay_on_delivery",
+    payment_method: str | None = None,
     llm: Any | None = None,
 ) -> dict[str, Any]:
     """Execute one Genie turn via LangGraph and return events + updated conversation state."""
@@ -421,9 +425,14 @@ async def run_genie_turn(
             )
         )
         t0 = time.perf_counter()
-        args: dict[str, Any] = {"confirmation_id": conf_id}
+        args: dict[str, Any] = {
+            "confirmation_id": conf_id,
+            "payment_mode": state.get("payment_mode") or "pay_on_delivery",
+        }
         if ack_code:
             args["high_value_ack_code"] = ack_code
+        if state.get("payment_method"):
+            args["payment_method"] = state["payment_method"]
         placed = await mcp.call_tool("place_order", args)
         ms = int((time.perf_counter() - t0) * 1000)
         events.extend(steps_from_tool_result("place_order", args, placed, ms))
@@ -443,6 +452,11 @@ async def run_genie_turn(
             }
 
         fresh_cart = await mcp.call_tool("view_cart", {})
+        pay_note = (
+            f"Paid via {placed.get('payment_method') or 'Razorpay'}."
+            if placed.get("payment_mode") == "pay_now"
+            else "Pay on delivery (Cash or UPI)."
+        )
         return {
             "events": events,
             "tool_call_count": new_count,
@@ -452,7 +466,7 @@ async def run_genie_turn(
             "high_value_prompted": False,
             "reply_text": (
                 f"Order placed with {placed.get('restaurant_name')} for ₹{placed.get('total')}! "
-                f"Estimated arrival in ~{placed.get('eta_remaining_minutes')} min."
+                f"{pay_note} Estimated arrival in ~{placed.get('eta_remaining_minutes')} min."
             ),
         }
 
@@ -724,6 +738,8 @@ async def run_genie_turn(
             "approve": approve,
             "confirmation_id": confirmation_id,
             "high_value_ack_code": high_value_ack_code,
+            "payment_mode": payment_mode,
+            "payment_method": payment_method,
             "profile": profile,
             "usuals": usuals,
             "history": history,

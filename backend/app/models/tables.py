@@ -236,6 +236,11 @@ class Order(Base):
     delivery_fee: Mapped[int] = mapped_column(Integer, nullable=False)
     total: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="PLACED")
+    payment_mode: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="pay_on_delivery"
+    )
+    payment_method: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    payment_status: Mapped[str] = mapped_column(String(24), nullable=False, default="pay_later")
     placed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     eta_minutes_at_placement: Mapped[int] = mapped_column(Integer, nullable=False)

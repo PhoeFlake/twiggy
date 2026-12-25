@@ -16,6 +16,7 @@ import { ImageSlot } from "@/components/ImageSlot";
 import { EmptyState, ErrorBanner, SkeletonCard } from "@/components/Indicators";
 import { ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { formatOrderStatus, getPaymentSummary } from "@/lib/order-format";
 import type { Order } from "@/lib/types";
 
 export default function OrdersPage() {
@@ -92,29 +93,48 @@ export default function OrdersPage() {
           <h2 className="text-xs font-extrabold uppercase tracking-wide text-[var(--ink-2)]">
             Active now
           </h2>
-          {activeOrders.map((o) => (
-            <div key={o.id} className="rounded-[20px] bg-[var(--sage-soft)] p-4 shadow-sm">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--ink)]">
-                    {o.status}
-                  </span>
-                  <h3 className="mt-1.5 text-base font-extrabold text-[var(--ink)]">
-                    {o.restaurant_name}
-                  </h3>
-                  <p className="text-xs font-semibold text-[var(--ink)]/80">
-                    ₹{o.total} • ~{o.eta_remaining_minutes} min remaining
-                  </p>
+          {activeOrders.map((o) => {
+            const pay = getPaymentSummary(o);
+            return (
+              <div key={o.id} className="rounded-[20px] bg-[var(--sage-soft)] p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--ink)]">
+                        {formatOrderStatus(o.status)}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                          pay.tone === "paid"
+                            ? "bg-[var(--veg)] text-white"
+                            : "bg-[var(--peach)] text-[var(--ink)]"
+                        }`}
+                      >
+                        {pay.badge}
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 text-base font-extrabold text-[var(--ink)]">
+                      {o.restaurant_name}
+                    </h3>
+                    <p className="text-xs font-semibold text-[var(--ink)]/80">
+                      ₹{o.total} • ~{o.eta_remaining_minutes} min remaining
+                    </p>
+                    {pay.detail ? (
+                      <p className="mt-0.5 text-[11px] font-semibold text-[var(--ink)]/75">
+                        {pay.detail}
+                      </p>
+                    ) : null}
+                  </div>
+                  <Link
+                    href={`/orders/${o.id}`}
+                    className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-[var(--rust)] px-4 text-xs font-extrabold text-white"
+                  >
+                    Track
+                  </Link>
                 </div>
-                <Link
-                  href={`/orders/${o.id}`}
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--rust)] px-4 text-xs font-extrabold text-white"
-                >
-                  Track
-                </Link>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </section>
       ) : null}
 
@@ -181,30 +201,55 @@ export default function OrdersPage() {
             }
           />
         ) : (
-          pastOrders.map((o) => (
-            <div key={o.id} className="rounded-[20px] bg-white p-4 shadow-sm">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-extrabold text-[var(--ink)]">{o.restaurant_name}</h3>
-                  <p className="text-xs text-[var(--ink-2)]">
-                    {o.status} • ₹{o.total} •{" "}
-                    {new Date(o.placed_at).toLocaleDateString()}
-                  </p>
+          pastOrders.map((o) => {
+            const pay = getPaymentSummary(o);
+            return (
+              <div key={o.id} className="rounded-[20px] bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-[var(--bg)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--ink)]">
+                        {formatOrderStatus(o.status)}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                          pay.tone === "paid"
+                            ? "bg-[var(--sage-soft)] text-[var(--ink)]"
+                            : pay.tone === "later"
+                              ? "bg-[var(--peach)] text-[var(--ink)]"
+                              : "bg-black/8 text-[var(--ink-2)]"
+                        }`}
+                      >
+                        {pay.badge}
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 text-sm font-extrabold text-[var(--ink)]">
+                      {o.restaurant_name}
+                    </h3>
+                    <p className="text-xs text-[var(--ink-2)]">
+                      ₹{o.total} • {new Date(o.placed_at).toLocaleDateString()}
+                    </p>
+                    {pay.detail ? (
+                      <p className="mt-0.5 text-[11px] font-semibold text-[var(--ink-2)]">
+                        {pay.detail}
+                      </p>
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleReorder(o)}
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full bg-[var(--peach)] px-3.5 text-xs font-extrabold text-[var(--ink)]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reorder
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleReorder(o)}
-                  className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[var(--peach)] px-3.5 text-xs font-extrabold text-[var(--ink)]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reorder
-                </button>
+                <p className="mt-2 text-xs text-[var(--ink-2)]">
+                  {o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}
+                </p>
               </div>
-              <p className="mt-2 text-xs text-[var(--ink-2)]">
-                {o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}
-              </p>
-            </div>
-          ))
+            );
+          })
         )}
       </section>
     </AppShell>

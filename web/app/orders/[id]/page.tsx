@@ -17,6 +17,7 @@ import { ErrorBanner, SkeletonCard } from "@/components/Indicators";
 import { StatusTimeline } from "@/components/StatusTimeline";
 import { ApiError, api, streamOrderStatus } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { formatOrderStatus, getPaymentSummary } from "@/lib/order-format";
 import type { Order } from "@/lib/types";
 
 export default function TrackOrderPage() {
@@ -78,6 +79,8 @@ export default function TrackOrderPage() {
     );
   }
 
+  const pay = getPaymentSummary(order);
+
   return (
     <AppShell>
       <header className="flex items-center gap-3 py-2">
@@ -94,11 +97,24 @@ export default function TrackOrderPage() {
       </header>
 
       <section className="mt-3 rounded-[22px] bg-[var(--sage)] p-5 text-[var(--ink)] shadow-sm">
-        <div className="flex items-center justify-between">
-          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-extrabold">
-            {order.status}
-          </span>
-          <span className="inline-flex items-center gap-1 text-sm font-extrabold">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-extrabold">
+              {formatOrderStatus(order.status)}
+            </span>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+                pay.tone === "paid"
+                  ? "bg-[var(--veg)] text-white"
+                  : pay.tone === "later"
+                    ? "bg-[var(--peach)] text-[var(--ink)]"
+                    : "bg-white/60 text-[var(--ink)]"
+              }`}
+            >
+              {pay.badge}
+            </span>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 text-sm font-extrabold">
             <Clock className="h-4 w-4" />
             {order.status === "DELIVERED"
               ? "Delivered"
@@ -111,6 +127,9 @@ export default function TrackOrderPage() {
         <p className="mt-0.5 text-xs font-semibold">
           {order.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}
         </p>
+        {pay.detail ? (
+          <p className="mt-1.5 text-xs font-extrabold text-[var(--ink)]/85">{pay.detail}</p>
+        ) : null}
       </section>
 
       <div className="mt-4">

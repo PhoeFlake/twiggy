@@ -40,6 +40,8 @@ class GenieChatRequest(BaseModel):
     approve: bool = False
     confirmation_id: str | None = None
     high_value_ack_code: str | None = None
+    payment_mode: str = "pay_on_delivery"
+    payment_method: str | None = None
 
 
 def _sse(event: str, data: dict[str, Any]) -> str:
@@ -121,6 +123,8 @@ async def genie_chat(
                     approve=payload.approve,
                     confirmation_id=payload.confirmation_id,
                     high_value_ack_code=payload.high_value_ack_code,
+                    payment_mode=payload.payment_mode,
+                    payment_method=payload.payment_method,
                     llm=override_llm,
                 )
         except Exception as exc:

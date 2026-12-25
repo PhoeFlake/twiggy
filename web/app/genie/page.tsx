@@ -28,6 +28,7 @@ import { ActivityTrace } from "@/components/ActivityTrace";
 import { AppShell } from "@/components/AppShell";
 import { GenieFace, type GenieMood } from "@/components/GenieFace";
 import { ErrorBanner, SkeletonCard } from "@/components/Indicators";
+import { RazorpayModal } from "@/components/RazorpayModal";
 import { StatusTimeline } from "@/components/StatusTimeline";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -59,6 +60,7 @@ export default function GeniePage() {
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const [activeSheet, setActiveSheet] = useState<"trace" | "cart" | null>(null);
+  const [razorpayOpen, setRazorpayOpen] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -298,37 +300,72 @@ export default function GeniePage() {
                 <p className="text-[11px] font-extrabold uppercase tracking-wide">
                   {approval.high_value
                     ? "High-value order (>₹2,000) — double check"
-                    : "Ready for your approval"}
+                    : "Ready — Pay now or Pay on delivery?"}
                 </p>
                 <p className="mt-1 break-words text-sm font-extrabold">{approval.summary}</p>
                 <p className="mt-0.5 text-xs font-semibold">
                   Total: ₹{approval.total} • ETA ~{approval.eta} min
                 </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={streaming}
-                    onClick={() =>
-                      sendMessage("yes", {
-                        approve: true,
-                        confirmationId: approval.confirmation_id,
-                        ackCode: approval.high_value_prompted ? approval.ack_code : undefined,
-                      })
-                    }
-                    className="min-h-[44px] flex-1 rounded-full bg-[var(--rust)] px-4 text-xs font-extrabold text-white disabled:opacity-40"
-                  >
-                    {approval.high_value && approval.high_value_prompted
-                      ? `Yes, I'm sure — order for ₹${approval.total}`
-                      : `Yes, order for ₹${approval.total}`}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => inputRef.current?.focus()}
-                    className="min-h-[44px] rounded-full bg-white px-4 text-xs font-extrabold text-[var(--ink)]"
-                  >
-                    Change something
-                  </button>
-                </div>
+                {approval.high_value && !approval.high_value_prompted ? (
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={streaming}
+                      onClick={() =>
+                        sendMessage("yes", {
+                          approve: true,
+                          confirmationId: approval.confirmation_id,
+                        })
+                      }
+                      className="min-h-[44px] flex-1 rounded-full bg-[var(--rust)] px-4 text-xs font-extrabold text-white disabled:opacity-40"
+                    >
+                      Confirm ₹{approval.total} total
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => inputRef.current?.focus()}
+                      className="min-h-[44px] rounded-full bg-white px-4 text-xs font-extrabold text-[var(--ink)]"
+                    >
+                      Change
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-2.5 space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={streaming}
+                        onClick={() => setRazorpayOpen(true)}
+                        className="min-h-[44px] rounded-full bg-[#072654] px-3 text-xs font-extrabold text-white disabled:opacity-40"
+                      >
+                        Pay now • ₹{approval.total}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={streaming}
+                        onClick={() =>
+                          sendMessage("yes", {
+                            approve: true,
+                            confirmationId: approval.confirmation_id,
+                            ackCode: approval.high_value_prompted ? approval.ack_code : undefined,
+                            paymentMode: "pay_on_delivery",
+                            paymentMethod: "Cash or UPI on delivery",
+                          })
+                        }
+                        className="min-h-[44px] rounded-full bg-[var(--rust)] px-3 text-xs font-extrabold text-white disabled:opacity-40"
+                      >
+                        Pay on delivery
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => inputRef.current?.focus()}
+                      className="min-h-[38px] w-full rounded-full bg-white px-4 text-xs font-extrabold text-[var(--ink)]"
+                    >
+                      Change something
+                    </button>
+                  </div>
+                )}
               </div>
             ) : null}
 
@@ -520,6 +557,23 @@ export default function GeniePage() {
           </div>
         </div>
       ) : null}
+      <RazorpayModal
+        open={razorpayOpen && Boolean(approval)}
+        amount={approval?.total ?? 0}
+        summary={approval?.summary ?? "Twiggy Order"}
+        onClose={() => setRazorpayOpen(false)}
+        onSuccess={(paymentMethod) => {
+          setRazorpayOpen(false);
+          if (!approval) return;
+          sendMessage("yes", {
+            approve: true,
+            confirmationId: approval.confirmation_id,
+            ackCode: approval.high_value_prompted ? approval.ack_code : undefined,
+            paymentMode: "pay_now",
+            paymentMethod,
+          });
+        }}
+      />
     </AppShell>
   );
 }

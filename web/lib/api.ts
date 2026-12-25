@@ -182,7 +182,12 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  placeOrder: (payload: { confirmation_id: string; high_value_ack_code?: string | null }) =>
+  placeOrder: (payload: {
+    confirmation_id: string;
+    high_value_ack_code?: string | null;
+    payment_mode?: "pay_now" | "pay_on_delivery";
+    payment_method?: string | null;
+  }) =>
     apiFetch<Order>("/api/orders", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -262,6 +267,8 @@ export async function streamGenieChat(
     approve?: boolean;
     confirmation_id?: string | null;
     high_value_ack_code?: string | null;
+    payment_mode?: "pay_now" | "pay_on_delivery";
+    payment_method?: string | null;
   },
   handlers: GenieStreamHandlers
 ): Promise<void> {

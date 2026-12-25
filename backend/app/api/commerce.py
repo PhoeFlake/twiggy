@@ -73,6 +73,8 @@ class OrderPreviewRequest(BaseModel):
 class PlaceOrderRequest(BaseModel):
     confirmation_id: str
     high_value_ack_code: str | None = None
+    payment_mode: str = "pay_on_delivery"
+    payment_method: str | None = None
 
 
 # --- Catalog ---
@@ -216,6 +218,8 @@ def place_order(
             user.id,
             payload.confirmation_id,
             high_value_ack_code=payload.high_value_ack_code,
+            payment_mode=payload.payment_mode,
+            payment_method=payload.payment_method,
         )
     except RuleBlockedError as err:
         _raise_http(err)
