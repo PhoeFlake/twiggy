@@ -68,6 +68,52 @@ export default function RestaurantMenuPage() {
   const handleSetQty = async (dishId: string, quantity: number, clearExisting = false) => {
     setCartError(null);
     setReplacePrompt(null);
+
+    const prevCart = queryClient.getQueryData<typeof cart>(["cart"]);
+    const dishObj = menu?.safe_dishes.find((d) => d.id === dishId);
+    const sameRestaurant =
+      !prevCart?.restaurant || prevCart.restaurant.id === menu?.restaurant.id || clearExisting;
+
+    if (dishObj && menu && sameRestaurant) {
+      const baseItems = clearExisting ? [] : (prevCart?.items ?? []);
+      const exists = baseItems.some((i) => i.dish_id === dishId);
+      const nextItems = exists
+        ? baseItems
+            .map((i) =>
+              i.dish_id === dishId
+                ? { ...i, quantity, line_total: dishObj.price * quantity }
+                : i,
+            )
+            .filter((i) => i.quantity > 0)
+        : quantity > 0
+          ? [
+              ...baseItems,
+              {
+                dish_id: dishObj.id,
+                name: dishObj.name,
+                quantity,
+                unit_price: dishObj.price,
+                line_total: dishObj.price * quantity,
+                veg_type: dishObj.veg_type,
+                image_key: dishObj.image_key,
+              },
+            ]
+          : baseItems;
+
+      const nextItemTotal = nextItems.reduce((sum, i) => sum + i.line_total, 0);
+      const fee = menu.restaurant.delivery_fee;
+      queryClient.setQueryData(["cart"], {
+        restaurant: nextItems.length > 0 ? menu.restaurant : null,
+        items: nextItems,
+        item_total: nextItemTotal,
+        delivery_fee: nextItems.length > 0 ? fee : 0,
+        total: nextItems.length > 0 ? nextItemTotal + fee : 0,
+        eta_minutes: menu.restaurant.eta_minutes,
+        cart_hash: prevCart?.cart_hash ?? "",
+        checks: prevCart?.checks ?? [],
+      });
+    }
+
     try {
       const updated = await api.updateCartItem({
         dish_id: dishId,
@@ -76,6 +122,7 @@ export default function RestaurantMenuPage() {
       });
       queryClient.setQueryData(["cart"], updated);
     } catch (err) {
+      if (prevCart) queryClient.setQueryData(["cart"], prevCart);
       if (err instanceof ApiError && err.code === "CART_OTHER_RESTAURANT") {
         setReplacePrompt({ dishId, qty: quantity });
       } else {

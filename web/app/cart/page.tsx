@@ -29,6 +29,7 @@ export default function CartPage() {
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [hvConfirmed, setHvConfirmed] = useState(false);
   const [razorpayOpen, setRazorpayOpen] = useState(false);
+  const [expandedNames, setExpandedNames] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
 
@@ -104,10 +105,28 @@ export default function CartPage() {
 
   const handleQty = async (dishId: string, quantity: number) => {
     setError(null);
+    const prevCart = queryClient.getQueryData<typeof cart>(["cart"]);
+    if (prevCart) {
+      const nextItems = prevCart.items
+        .map((i) =>
+          i.dish_id === dishId
+            ? { ...i, quantity, line_total: i.unit_price * quantity }
+            : i,
+        )
+        .filter((i) => i.quantity > 0);
+      const nextItemTotal = nextItems.reduce((sum, i) => sum + i.line_total, 0);
+      queryClient.setQueryData(["cart"], {
+        ...prevCart,
+        items: nextItems,
+        item_total: nextItemTotal,
+        total: nextItems.length > 0 ? nextItemTotal + prevCart.delivery_fee : 0,
+      });
+    }
     try {
       const updated = await api.updateCartItem({ dish_id: dishId, quantity });
       queryClient.setQueryData(["cart"], updated);
     } catch (err) {
+      if (prevCart) queryClient.setQueryData(["cart"], prevCart);
       setError(err instanceof ApiError ? err.message : "Could not update item.");
     }
   };
@@ -228,10 +247,25 @@ export default function CartPage() {
                     sizes="56px"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-extrabold text-[var(--ink)]">{item.name}</p>
+                    <p
+                      className={`text-sm font-extrabold text-[var(--ink)] ${
+                        expandedNames ? "whitespace-normal break-words" : "truncate"
+                      }`}
+                    >
+                      {item.name}
+                    </p>
                     <p className="text-xs font-semibold text-[var(--ink-2)]">
                       ₹{item.unit_price} × {item.quantity} = ₹{item.line_total}
                     </p>
+                    {item.name.length > 16 ? (
+                      <button
+                        type="button"
+                        onClick={() => setExpandedNames((v) => !v)}
+                        className="mt-0.5 text-[11px] font-extrabold text-[var(--rust)]"
+                      >
+                        {expandedNames ? "Show less" : "Show more"}
+                      </button>
+                    ) : null}
                   </div>
                   <div className="flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--ink)] px-1.5 text-white">
                     <button

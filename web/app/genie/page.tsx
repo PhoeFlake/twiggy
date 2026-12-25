@@ -15,6 +15,7 @@ import {
   ChevronUp,
   Mic,
   MicOff,
+  RotateCcw,
   Send,
   ShoppingBag,
   Volume2,
@@ -51,10 +52,13 @@ export default function GeniePage() {
     liveOrder,
     streaming,
     error,
+    canRetry,
     voiceOutput,
     setVoiceOutput,
     setError,
     sendMessage,
+    retryLast,
+    resetChat,
   } = useGenie();
 
   const [input, setInput] = useState("");
@@ -232,18 +236,32 @@ export default function GeniePage() {
                     : undefined
               }
               headerAction={
-                <button
-                  type="button"
-                  onClick={() => setVoiceOutput((v) => !v)}
-                  aria-label={voiceOutput ? "Mute Genie voice" : "Enable Genie voice replies"}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/70 text-[var(--ink)]"
-                >
-                  {voiceOutput ? (
-                    <Volume2 className="h-4 w-4" />
-                  ) : (
-                    <VolumeX className="h-4 w-4" />
-                  )}
-                </button>
+                <div className="flex items-center gap-1.5">
+                  {messages.length > 0 ? (
+                    <button
+                      type="button"
+                      disabled={streaming}
+                      onClick={resetChat}
+                      aria-label="Reset Genie chat"
+                      title="Start new chat"
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white/75 text-[var(--ink)] disabled:opacity-40"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setVoiceOutput((v) => !v)}
+                    aria-label={voiceOutput ? "Mute Genie voice" : "Enable Genie voice replies"}
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/75 text-[var(--ink)]"
+                  >
+                    {voiceOutput ? (
+                      <Volume2 className="h-4 w-4" />
+                    ) : (
+                      <VolumeX className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
               }
             />
           </div>
@@ -429,7 +447,22 @@ export default function GeniePage() {
               </p>
             ) : null}
 
-            {error ? <ErrorBanner message={error} /> : null}
+            {error ? (
+              <div className="space-y-2">
+                <ErrorBanner message={error} />
+                {canRetry ? (
+                  <button
+                    type="button"
+                    disabled={streaming}
+                    onClick={retryLast}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--rust)] px-4 text-xs font-extrabold text-white disabled:opacity-40"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Try again
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
             <div ref={chatEndRef} />
           </div>
 

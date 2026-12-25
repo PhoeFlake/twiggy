@@ -19,6 +19,14 @@ export interface GenieChatMsg {
   text: string;
 }
 
+interface SendOpts {
+  approve?: boolean;
+  confirmationId?: string;
+  ackCode?: string | null;
+  paymentMode?: "pay_now" | "pay_on_delivery";
+  paymentMethod?: string | null;
+}
+
 interface GenieContextValue {
   conversationId: string | null;
   messages: GenieChatMsg[];
@@ -27,19 +35,12 @@ interface GenieContextValue {
   liveOrder: Order | null;
   streaming: boolean;
   error: string | null;
+  canRetry: boolean;
   voiceOutput: boolean;
   setVoiceOutput: React.Dispatch<React.SetStateAction<boolean>>;
   setError: React.Dispatch<React.SetStateAction<string | null>>;
-  sendMessage: (
-    text: string,
-    opts?: {
-      approve?: boolean;
-      confirmationId?: string;
-      ackCode?: string | null;
-      paymentMode?: "pay_now" | "pay_on_delivery";
-      paymentMethod?: string | null;
-    },
-  ) => Promise<void>;
+  sendMessage: (text: string, opts?: SendOpts) => Promise<void>;
+  retryLast: () => Promise<void>;
   resetChat: () => void;
 }
 
@@ -57,8 +58,10 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
   const [liveOrder, setLiveOrder] = useState<Order | null>(null);
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
   const [voiceOutput, setVoiceOutput] = useState(false);
 
+  const lastFailedRef = useRef<{ text: string; opts?: SendOpts } | null>(null);
   const voiceOutputRef = useRef(voiceOutput);
   voiceOutputRef.current = voiceOutput;
 
@@ -72,6 +75,8 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
     setApproval(null);
     setLiveOrder(null);
     setError(null);
+    setCanRetry(false);
+    lastFailedRef.current = null;
     setStreaming(false);
   }, []);
 
@@ -107,19 +112,11 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const sendMessage = useCallback(
-    async (
-      text: string,
-      opts?: {
-        approve?: boolean;
-        confirmationId?: string;
-        ackCode?: string | null;
-        paymentMode?: "pay_now" | "pay_on_delivery";
-        paymentMethod?: string | null;
-      },
-    ) => {
+    async (text: string, opts?: SendOpts & { _isRetry?: boolean }) => {
       const trimmed = text.trim();
       if (!trimmed && !opts?.approve) return;
       setError(null);
+      setCanRetry(false);
       setStreaming(true);
       setLiveOrder(null);
 
@@ -130,11 +127,15 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
           ? `Paid via ${opts.paymentMethod || "Razorpay"} — place order`
           : "Pay on delivery — place order"
         : trimmed;
-      setMessages((prev) => [
-        ...prev,
-        { id: userMsgId, role: "user", text: userDisplayText },
-        { id: assistantMsgId, role: "assistant", text: "" },
-      ]);
+      setMessages((prev) =>
+        opts?._isRetry
+          ? [...prev, { id: assistantMsgId, role: "assistant", text: "" }]
+          : [
+              ...prev,
+              { id: userMsgId, role: "user", text: userDisplayText },
+              { id: assistantMsgId, role: "assistant", text: "" },
+            ],
+      );
       if (!opts?.approve) {
         setSteps([]);
         setApproval(null);
@@ -175,18 +176,16 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
           },
         );
         if (!fullAssistantReply.trim()) {
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantMsgId
-                ? {
-                    ...m,
-                    text: "Genie didn't receive a response in time. Please try sending that again.",
-                  }
-                : m,
-            ),
-          );
+          lastFailedRef.current = { text, opts };
+          setCanRetry(true);
+          setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+          setError("Genie didn't respond in time. Tap Try again to retry.");
+        } else {
+          lastFailedRef.current = null;
         }
       } catch (err) {
+        lastFailedRef.current = { text, opts };
+        setCanRetry(true);
         setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
         setError(err instanceof ApiError ? err.message : "Could not reach Genie right now.");
       } finally {
@@ -195,6 +194,12 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
     },
     [queryClient, speakText],
   );
+
+  const retryLast = useCallback(async () => {
+    const failed = lastFailedRef.current;
+    if (!failed || streaming) return;
+    await sendMessage(failed.text, { ...failed.opts, _isRetry: true });
+  }, [sendMessage, streaming]);
 
   return (
     <GenieContext.Provider
@@ -206,10 +211,12 @@ export function GenieProvider({ children }: { children: React.ReactNode }) {
         liveOrder,
         streaming,
         error,
+        canRetry,
         voiceOutput,
         setVoiceOutput,
         setError,
         sendMessage,
+        retryLast,
         resetChat,
       }}
     >
