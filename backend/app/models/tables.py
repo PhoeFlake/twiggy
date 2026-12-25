@@ -70,6 +70,7 @@ class Profile(Base):
     diet: Mapped[str] = mapped_column(String(20), nullable=False, default="veg")
     allergens: Mapped[list[str]] = mapped_column(StringListType, nullable=False, default=list)
     city: Mapped[str] = mapped_column(String(64), nullable=False, default="Bengaluru")
+    phone: Mapped[str | None] = mapped_column(String(24), nullable=True)
     default_budget: Mapped[int | None] = mapped_column(Integer, nullable=True)
     default_address_id: Mapped[str | None] = mapped_column(
         String(36),

@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     sim_speed: float = 1.0
     token_expiry_days: int = 30
 
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    frontend_url: str = "https://web-seven-iota-67.vercel.app"
+
     @property
     def normalized_database_url(self) -> str:
         """Normalize Postgres URLs for psycopg3 and strip accidental quotes/prefixes."""

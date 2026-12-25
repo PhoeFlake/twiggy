@@ -8,7 +8,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Activity, LogOut, MapPin, Plus, X } from "lucide-react";
+import { Activity, LogOut, MapPin, Phone, Plus, ShieldCheck, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -44,6 +44,7 @@ export default function AccountPage() {
   const [allergens, setAllergens] = useState<string[]>([]);
   const [customAllergen, setCustomAllergen] = useState("");
   const [budget, setBudget] = useState("500");
+  const [phone, setPhone] = useState("");
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -56,6 +57,7 @@ export default function AccountPage() {
       setDiet(user.profile.diet);
       setAllergens(user.profile.allergens);
       setBudget(String(user.profile.default_budget ?? 500));
+      setPhone(user.profile.phone ?? "");
     }
   }, [user, isLoading, router]);
 
@@ -82,6 +84,7 @@ export default function AccountPage() {
       await api.updateProfile({
         diet,
         allergens,
+        phone: phone.trim() || null,
         default_budget: Math.max(50, Number(budget) || 500),
       });
       await refreshUser();
@@ -241,6 +244,27 @@ export default function AccountPage() {
             onChange={(e) => setBudget(e.target.value)}
             className="mt-1.5 min-h-[44px] w-full rounded-[14px] border border-black/15 bg-[var(--bg)] px-4 text-sm font-semibold text-[var(--ink)]"
           />
+        </div>
+
+        <div>
+          <label className="flex items-center gap-1.5 text-sm font-extrabold text-[var(--ink)]">
+            <Phone className="h-4 w-4 text-[var(--rust)]" />
+            Delivery contact number
+          </label>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+91 98765 43210"
+            className="mt-1.5 min-h-[44px] w-full rounded-[14px] border border-black/15 bg-[var(--bg)] px-4 text-sm font-semibold text-[var(--ink)]"
+          />
+          <p className="mt-1.5 flex items-start gap-1.5 text-[11px] font-semibold leading-snug text-[var(--ink-2)]">
+            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--veg)]" />
+            <span>
+              Used only for masked calls with your delivery partner when an order is on the way.
+              Never shared with restaurants or shown publicly.
+            </span>
+          </p>
         </div>
 
         {error ? <ErrorBanner message={error} /> : null}

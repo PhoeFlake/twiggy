@@ -10,6 +10,7 @@ export interface Profile {
   diet: DietType;
   allergens: string[];
   city: string;
+  phone?: string | null;
   default_budget: number | null;
   default_address_id: string | null;
 }

@@ -1,27 +1,26 @@
 /**
  * Screen 1: Unified "Log in or sign up" screen (with pre-login SVG splash).
- * Why it exists: Offers Google, Apple, Phone, and Email entry without separate
- * tabs, automatically detects returning vs. new users, and collects City + Diet
- * for every new account (including Google/Apple/Phone sign-ups).
+ * Why it exists: Offers real Google OAuth redirect (to accounts.google.com when
+ * configured) plus unified Email entry, automatically detects returning vs. new
+ * users, and collects City + Diet for every new account.
  */
 
 "use client";
 
-import { ArrowLeft, HelpCircle, Phone } from "lucide-react";
+import { ArrowLeft, HelpCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ImageSlot } from "@/components/ImageSlot";
 import { ErrorBanner } from "@/components/Indicators";
 import { TwiggySplash } from "@/components/TwiggySplash";
-import { API_BASE, ApiError, api } from "@/lib/api";
+import { API_BASE, ApiError, api, setStoredToken } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { DietType } from "@/lib/types";
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"] as const;
 const SPLASH_SEEN_KEY = "twiggy_splash_seen";
 
-type AuthStep = "choose" | "email-login" | "email-signup" | "social-id" | "social-profile";
-type SocialProvider = "google" | "apple" | "phone";
+type AuthStep = "choose" | "email-login" | "email-signup" | "google-id" | "google-profile";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,10 +28,10 @@ export default function LoginPage() {
 
   const [showSplash, setShowSplash] = useState(true);
   const [step, setStep] = useState<AuthStep>("choose");
-  const [provider, setProvider] = useState<SocialProvider>("google");
+  const [googleOAuthReady, setGoogleOAuthReady] = useState(false);
 
   const [email, setEmail] = useState("");
-  const [socialId, setSocialId] = useState("");
+  const [googleEmail, setGoogleEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [city, setCity] = useState<string>("Bengaluru");
@@ -41,17 +40,56 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Skip splash if already played this browser session, and pre-warm backend
+  // Handle Google OAuth callback params, splash session guard, and backend pre-warm
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem(SPLASH_SEEN_KEY) === "1") {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const oauthToken = sp.get("token");
+      const gEmail = sp.get("google_email");
+      const gName = sp.get("google_name");
+      const oauthErr = sp.get("oauth_error");
+
+      if (oauthToken) {
         setShowSplash(false);
+        setStoredToken(oauthToken);
+        api
+          .getMe()
+          .then((u) => {
+            setSession(oauthToken, u);
+            router.replace("/");
+          })
+          .catch(() => {
+            setStoredToken(null);
+            setError("Google sign-in failed. Please try again.");
+          });
+        return;
       }
-    } catch {
-      // Ignore storage errors
+
+      if (gEmail) {
+        setShowSplash(false);
+        setGoogleEmail(gEmail);
+        if (gName) setName(gName);
+        setStep("google-profile");
+      } else if (oauthErr) {
+        setShowSplash(false);
+        setError("Google sign-in was cancelled or could not be completed. Please try again.");
+      } else {
+        try {
+          if (sessionStorage.getItem(SPLASH_SEEN_KEY) === "1") {
+            setShowSplash(false);
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
     }
+
     fetch(`${API_BASE}/health`).catch(() => {});
-  }, []);
+    api
+      .googleOAuthStatus()
+      .then((res) => setGoogleOAuthReady(Boolean(res.configured)))
+      .catch(() => {});
+  }, [router, setSession]);
 
   const handleSplashComplete = useCallback(() => {
     try {
@@ -70,6 +108,16 @@ export default function LoginPage() {
     setStep("choose");
     setError(null);
     setPassword("");
+  };
+
+  const handleGoogleClick = () => {
+    setError(null);
+    if (googleOAuthReady) {
+      window.location.href = `${API_BASE}/api/auth/google/start`;
+      return;
+    }
+    setGoogleEmail("");
+    setStep("google-id");
   };
 
   const handleEmailContinue = async (e: React.FormEvent) => {
@@ -125,22 +173,22 @@ export default function LoginPage() {
     }
   };
 
-  const handleSocialIdContinue = async (e: React.FormEvent) => {
+  const handleGoogleFallbackContinue = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!socialId.trim()) return;
+    if (!googleEmail.trim()) return;
     setError(null);
     setBusy(true);
     try {
-      const check = await api.checkAuth(socialId.trim());
+      const check = await api.checkAuth(googleEmail.trim());
       if (check.exists) {
         const res = await api.socialAuth({
-          provider,
-          identifier: socialId.trim(),
+          provider: "google",
+          identifier: googleEmail.trim(),
         });
         setSession(res.token, res.user);
         router.push("/");
       } else {
-        setStep("social-profile");
+        setStep("google-profile");
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unable to continue right now.");
@@ -149,14 +197,14 @@ export default function LoginPage() {
     }
   };
 
-  const handleSocialProfileSubmit = async (e: React.FormEvent) => {
+  const handleGoogleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setBusy(true);
     try {
       const res = await api.socialAuth({
-        provider,
-        identifier: socialId.trim(),
+        provider: "google",
+        identifier: googleEmail.trim(),
         name: name.trim() || "Twiggy Foodie",
         city,
         diet,
@@ -169,9 +217,6 @@ export default function LoginPage() {
       setBusy(false);
     }
   };
-
-  const providerLabel =
-    provider === "google" ? "Google" : provider === "apple" ? "Apple" : "phone";
 
   const cityAndDietFields = (
     <div className="space-y-2">
@@ -286,16 +331,11 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              {/* Social & Phone options */}
-              <div className="mt-4 space-y-2.5">
+              {/* Google OAuth button */}
+              <div className="mt-4">
                 <button
                   type="button"
-                  onClick={() => {
-                    setProvider("google");
-                    setSocialId("");
-                    setError(null);
-                    setStep("social-id");
-                  }}
+                  onClick={handleGoogleClick}
                   className="flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-full border border-black/15 bg-[var(--bg)]/60 px-4 text-sm font-extrabold text-[var(--ink)] transition-colors hover:bg-[var(--bg)]"
                 >
                   <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -317,36 +357,6 @@ export default function LoginPage() {
                     />
                   </svg>
                   Continue with Google
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProvider("apple");
-                    setSocialId("");
-                    setError(null);
-                    setStep("social-id");
-                  }}
-                  className="flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-full border border-black/15 bg-[var(--bg)]/60 px-4 text-sm font-extrabold text-[var(--ink)] transition-colors hover:bg-[var(--bg)]"
-                >
-                  <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M16.37 1.64c0 1.14-.42 2.2-1.15 3-.79.88-2.06 1.56-3.22 1.47-.14-1.1.38-2.26 1.11-3.05.78-.85 2.13-1.48 3.26-1.42Zm4.41 16.29c-.5 1.15-.74 1.66-1.39 2.68-.9 1.39-2.18 3.12-3.75 3.14-1.4.02-1.76-.91-3.66-.9-1.9.01-2.3.92-3.7.9-1.57-.02-2.77-1.58-3.67-2.97-2.52-3.84-2.78-8.35-1.23-10.74 1.1-1.7 2.84-2.7 4.48-2.7 1.66 0 2.71.92 4.09.92 1.34 0 2.15-.92 4.08-.92 1.46 0 3 .8 4.1 2.17-3.6 1.97-3.02 7.11.65 8.42Z" />
-                  </svg>
-                  Continue with Apple
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProvider("phone");
-                    setSocialId("");
-                    setError(null);
-                    setStep("social-id");
-                  }}
-                  className="flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-full border border-black/15 bg-[var(--bg)]/60 px-4 text-sm font-extrabold text-[var(--ink)] transition-colors hover:bg-[var(--bg)]"
-                >
-                  <Phone className="h-4 w-4" />
-                  Continue with phone
                 </button>
               </div>
 
@@ -481,8 +491,8 @@ export default function LoginPage() {
             </form>
           ) : null}
 
-          {step === "social-id" ? (
-            <form onSubmit={handleSocialIdContinue} className="space-y-3.5">
+          {step === "google-id" ? (
+            <form onSubmit={handleGoogleFallbackContinue} className="space-y-3.5">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -494,23 +504,21 @@ export default function LoginPage() {
                 </button>
                 <div>
                   <h2 className="text-base font-extrabold text-[var(--ink)]">
-                    Continue with {providerLabel}
+                    Continue with Google
                   </h2>
                   <p className="text-xs text-[var(--ink-2)]">
-                    {provider === "phone"
-                      ? "Enter your mobile number to log in or sign up."
-                      : `Enter your ${providerLabel} email to continue.`}
+                    Enter your Google email to continue.
                   </p>
                 </div>
               </div>
 
               <input
-                type={provider === "phone" ? "tel" : "email"}
+                type="email"
                 required
                 autoFocus
-                value={socialId}
-                onChange={(e) => setSocialId(e.target.value)}
-                placeholder={provider === "phone" ? "+91 98765 43210" : `you@${provider === "google" ? "gmail" : "icloud"}.com`}
+                value={googleEmail}
+                onChange={(e) => setGoogleEmail(e.target.value)}
+                placeholder="you@gmail.com"
                 className="min-h-[46px] w-full rounded-full border border-black/15 bg-[var(--bg)] px-4 text-sm text-[var(--ink)]"
               />
 
@@ -526,22 +534,22 @@ export default function LoginPage() {
             </form>
           ) : null}
 
-          {step === "social-profile" ? (
-            <form onSubmit={handleSocialProfileSubmit} className="space-y-3.5">
+          {step === "google-profile" ? (
+            <form onSubmit={handleGoogleProfileSubmit} className="space-y-3.5">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setStep("social-id")}
+                  onClick={goBackToChoose}
                   aria-label="Back"
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg)] text-[var(--ink)]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
                 <div className="min-w-0">
-                  <h2 className="text-base font-extrabold text-[var(--ink)]">Set up your profile</h2>
-                  <p className="truncate text-xs text-[var(--ink-2)]">
-                    Choose your city and diet so Twiggy filters menus safely.
-                  </p>
+                  <h2 className="text-base font-extrabold text-[var(--ink)]">
+                    Finish setting up your profile
+                  </h2>
+                  <p className="truncate text-xs text-[var(--ink-2)]">{googleEmail}</p>
                 </div>
               </div>
 

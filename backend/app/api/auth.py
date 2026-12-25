@@ -10,13 +10,17 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 from typing import Literal
+from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import httpx
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.rate_limit import rate_limit_eval_token
+from app.config import get_settings
 from app.db import get_db
 from app.models import Address, ApiToken, Profile, User
 from app.rules import CITY_CENTRES, VALID_DIETS, normalize_allergens
@@ -100,6 +104,7 @@ class ProfileOut(BaseModel):
     diet: str
     allergens: list[str]
     city: str
+    phone: str | None = None
     default_budget: int | None
     default_address_id: str | None
 
@@ -130,6 +135,7 @@ class ProfileUpdateRequest(BaseModel):
     diet: Literal["veg", "jain", "eggetarian", "nonveg"] | None = None
     allergens: list[str] | None = None
     city: str | None = None
+    phone: str | None = Field(default=None, max_length=24)
     default_budget: int | None = Field(default=None, ge=50, le=50000)
     default_address_id: str | None = None
 
@@ -200,6 +206,7 @@ def _serialize_user(db: Session, user: User) -> UserOut:
             diet=profile.diet,
             allergens=list(profile.allergens or []),
             city=profile.city,
+            phone=profile.phone,
             default_budget=profile.default_budget,
             default_address_id=profile.default_address_id,
         ),
@@ -331,6 +338,88 @@ def social_auth(payload: SocialAuthRequest, db: Session = Depends(get_db)) -> Au
     return AuthResponse(token=raw_token, user=_serialize_user(db, user))
 
 
+@router.get("/auth/google/status")
+def google_oauth_status() -> dict[str, bool]:
+    settings = get_settings()
+    return {"configured": bool(settings.google_client_id and settings.google_client_secret)}
+
+
+@router.get("/auth/google/start")
+def google_oauth_start(request: Request) -> RedirectResponse:
+    settings = get_settings()
+    if not settings.google_client_id or not settings.google_client_secret:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google OAuth is not configured on the server.",
+        )
+    callback_url = str(request.url_for("google_oauth_callback")).replace("http://", "https://")
+    if "localhost" in callback_url or "127.0.0.1" in callback_url:
+        callback_url = str(request.url_for("google_oauth_callback"))
+    params = urlencode(
+        {
+            "client_id": settings.google_client_id,
+            "redirect_uri": callback_url,
+            "response_type": "code",
+            "scope": "openid email profile",
+            "prompt": "select_account",
+        }
+    )
+    return RedirectResponse(f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
+
+
+@router.get("/auth/google/callback", name="google_oauth_callback")
+async def google_oauth_callback(
+    request: Request,
+    code: str | None = None,
+    error: str | None = None,
+    db: Session = Depends(get_db),
+) -> RedirectResponse:
+    settings = get_settings()
+    frontend = settings.frontend_url.rstrip("/")
+    if error or not code:
+        return RedirectResponse(f"{frontend}/login?oauth_error=cancelled")
+
+    callback_url = str(request.url_for("google_oauth_callback")).replace("http://", "https://")
+    if "localhost" in callback_url or "127.0.0.1" in callback_url:
+        callback_url = str(request.url_for("google_oauth_callback"))
+
+    async with httpx.AsyncClient(timeout=15) as client:
+        tok_res = await client.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "code": code,
+                "client_id": settings.google_client_id,
+                "client_secret": settings.google_client_secret,
+                "redirect_uri": callback_url,
+                "grant_type": "authorization_code",
+            },
+        )
+        if tok_res.status_code != 200:
+            return RedirectResponse(f"{frontend}/login?oauth_error=token_exchange_failed")
+        access_token = tok_res.json().get("access_token")
+        info_res = await client.get(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+        if info_res.status_code != 200:
+            return RedirectResponse(f"{frontend}/login?oauth_error=userinfo_failed")
+        info = info_res.json()
+
+    email = (info.get("email") or "").strip().lower()
+    name = (info.get("name") or "").strip()
+    if not email:
+        return RedirectResponse(f"{frontend}/login?oauth_error=missing_email")
+
+    existing = db.scalar(select(User).where(User.email == email))
+    if existing is not None:
+        raw_token, _ = issue_token(db, existing.id, label="web-google")
+        db.commit()
+        return RedirectResponse(f"{frontend}/login?{urlencode({'token': raw_token})}")
+
+    qs = urlencode({"google_email": email, "google_name": name})
+    return RedirectResponse(f"{frontend}/login?{qs}")
+
+
 @router.post("/auth/logout")
 def logout(
     auth: tuple[User, ApiToken] = Depends(get_auth_context),
@@ -366,6 +455,9 @@ def update_profile(
         profile.allergens = sorted(normalize_allergens(payload.allergens))
     if payload.city is not None:
         profile.city = payload.city
+    if payload.phone is not None:
+        cleaned_phone = payload.phone.strip()
+        profile.phone = cleaned_phone if cleaned_phone else None
     if payload.default_budget is not None:
         profile.default_budget = payload.default_budget
     if payload.default_address_id is not None:
@@ -385,6 +477,7 @@ def update_profile(
         diet=profile.diet,
         allergens=list(profile.allergens or []),
         city=profile.city,
+        phone=profile.phone,
         default_budget=profile.default_budget,
         default_address_id=profile.default_address_id,
     )

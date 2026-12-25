@@ -128,6 +128,8 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  googleOAuthStatus: () => apiFetch<{ configured: boolean }>("/api/auth/google/status"),
+
   logout: () => apiFetch<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
 
   getMe: () => apiFetch<User>("/api/me"),
