@@ -19,6 +19,14 @@ Order food across 6 Indian cities (**Bengaluru, Mumbai, Delhi, Hyderabad, Chenna
 
 ---
 
+## App Screenshots
+
+| Splash | Login | Home | Genie AI | Orders |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Twiggy Splash](docs/screenshots/01-splash.png) | ![Twiggy Login](docs/screenshots/02-login.png) | ![Twiggy Home](docs/screenshots/03-home.png) | ![Twiggy Genie](docs/screenshots/04-genie.png) | ![Twiggy Orders](docs/screenshots/05-orders.png) |
+
+---
+
 ## What's Inside
 
 1. **Twiggy Commerce API (`/api/*`)** — FastAPI, SQLAlchemy 2, Alembic (5 migrations), and Neon Postgres seeded with **120 restaurants (`R001`–`R120`)** and **3,000 dishes (`D0001`–`D3000`)**. Includes Argon2 + SHA-256 bearer auth, personalised search with smart descriptor matching (`spicy`, `mild`, `light`), live sub-150ms search suggestions (`GET /api/search/suggest` with `pg_trgm` GIN indexes), cart & single-use `confirmation_id` checkout, Pay now (Razorpay) / Pay on delivery tracking, stateless order lifecycle simulator (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` + SSE), time-of-day IST suggestions (`/api/me/suggestions`), shared-link group orders (`/api/groups/*`), `/api/me/usuals`, and `/api/me/activity`.
