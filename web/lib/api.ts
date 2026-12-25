@@ -110,6 +110,24 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  checkAuth: (identifier: string) =>
+    apiFetch<{ exists: boolean; email: string }>("/api/auth/check", {
+      method: "POST",
+      body: JSON.stringify({ identifier }),
+    }),
+
+  socialAuth: (payload: {
+    provider: "google" | "apple" | "phone";
+    identifier: string;
+    name?: string;
+    city?: string;
+    diet?: DietType;
+  }) =>
+    apiFetch<{ token: string; user: User }>("/api/auth/social", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
   logout: () => apiFetch<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
 
   getMe: () => apiFetch<User>("/api/me"),

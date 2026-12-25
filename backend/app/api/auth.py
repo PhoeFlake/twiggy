@@ -64,6 +64,38 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class CheckAuthRequest(BaseModel):
+    identifier: str = Field(min_length=3, max_length=255)
+
+
+class CheckAuthResponse(BaseModel):
+    exists: bool
+    email: str
+
+
+class SocialAuthRequest(BaseModel):
+    provider: Literal["google", "apple", "phone"]
+    identifier: str = Field(min_length=3, max_length=255)
+    name: str | None = Field(default=None, max_length=120)
+    city: str = "Bengaluru"
+    diet: Literal["veg", "jain", "eggetarian", "nonveg"] = "veg"
+
+    @field_validator("city")
+    @classmethod
+    def validate_city(cls, v: str) -> str:
+        return _canonical_city(v)
+
+
+def _normalize_identifier(identifier: str) -> str:
+    raw = identifier.strip().lower()
+    if "@" in raw:
+        return raw
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if len(digits) < 7:
+        raise HTTPException(status_code=422, detail="Enter a valid email address or phone number.")
+    return f"phone.{digits}@twiggy.app"
+
+
 class ProfileOut(BaseModel):
     diet: str
     allergens: list[str]
@@ -259,6 +291,43 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthResponse:
         )
     raw_token, _ = issue_token(db, user.id, label="web")
     db.commit()
+    return AuthResponse(token=raw_token, user=_serialize_user(db, user))
+
+
+@router.post("/auth/check", response_model=CheckAuthResponse)
+def check_auth(payload: CheckAuthRequest, db: Session = Depends(get_db)) -> CheckAuthResponse:
+    norm_email = _normalize_identifier(payload.identifier)
+    existing = db.scalar(select(User.id).where(User.email == norm_email))
+    return CheckAuthResponse(exists=existing is not None, email=norm_email)
+
+
+@router.post("/auth/social", response_model=AuthResponse)
+def social_auth(payload: SocialAuthRequest, db: Session = Depends(get_db)) -> AuthResponse:
+    norm_email = _normalize_identifier(payload.identifier)
+    existing = db.scalar(select(User).where(User.email == norm_email))
+    if existing is not None:
+        raw_token, _ = issue_token(db, existing.id, label=f"web-{payload.provider}")
+        db.commit()
+        return AuthResponse(token=raw_token, user=_serialize_user(db, existing))
+
+    display_name = (payload.name or "").strip()
+    if not display_name:
+        display_name = (
+            norm_email.split("@")[0].replace(".", " ").title()
+            if payload.provider != "phone"
+            else "Twiggy Foodie"
+        )
+    user, raw_token = _create_user_with_profile(
+        db,
+        email=norm_email,
+        password=uuid.uuid4().hex,
+        name=display_name[:120],
+        city=payload.city,
+        diet=payload.diet,
+        allergens=[],
+        budget=500,
+        token_label=f"web-{payload.provider}",
+    )
     return AuthResponse(token=raw_token, user=_serialize_user(db, user))
 
 
