@@ -30,8 +30,9 @@ export const metadata: Metadata = {
   description:
     "Order food across 6 Indian cities with verified diet, allergen, and budget guardrails powered by MCP.",
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/apple-icon.png",
   },
 };
 
