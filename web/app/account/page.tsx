@@ -279,7 +279,7 @@ export default function AccountPage() {
           disabled={saving}
           className="min-h-[48px] w-full rounded-full bg-[var(--rust)] text-sm font-extrabold text-white disabled:opacity-50"
         >
-          {saving ? "Saving..." : "Save safety profile"}
+          {saving ? "Saving..." : "Save profile"}
         </button>
       </form>
     </AppShell>
