@@ -35,21 +35,25 @@ export function SpiceDots({ level }: { level: number }) {
       <span className="text-[11px] font-semibold text-[var(--ink-2)]">Mild</span>
     );
   }
+  const label = dots === 1 ? "Mild" : dots === 2 ? "Medium" : "Spicy";
   return (
     <span
-      className="inline-flex items-center gap-0.5"
-      aria-label={`Spice level ${dots} of 3`}
-      title={`Spice ${dots}/3`}
+      className="inline-flex items-center gap-1"
+      aria-label={`Spice level: ${label} (${dots} of 3)`}
+      title={`Spice: ${label} (${dots}/3)`}
     >
-      {[1, 2, 3].map((i) => (
-        <span
-          key={i}
-          style={{
-            backgroundColor: i <= dots ? "var(--spice)" : "#E8D8C5",
-          }}
-          className="h-2 w-2 rounded-full"
-        />
-      ))}
+      <span className="inline-flex items-center gap-0.5">
+        {[1, 2, 3].map((i) => (
+          <span
+            key={i}
+            style={{
+              backgroundColor: i <= dots ? "var(--spice)" : "#E8D8C5",
+            }}
+            className="h-2 w-2 rounded-full"
+          />
+        ))}
+      </span>
+      <span className="text-[10px] font-bold text-[var(--ink-2)]">{label}</span>
     </span>
   );
 }
