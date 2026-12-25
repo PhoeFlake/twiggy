@@ -9,6 +9,7 @@ and headless eval harness.
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from collections.abc import AsyncGenerator
 from typing import Any
@@ -22,11 +23,13 @@ from sqlalchemy.orm import Session
 
 from app.agent.graph import run_genie_turn
 from app.agent.mcp_client import open_genie_mcp_client
+from app.agent.steps import make_step
 from app.db import get_db
 from app.models import Conversation, Profile, User
 from app.services.auth import get_current_user
 from app.services.commerce import get_user_usuals
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["genie"])
 _bearer = HTTPBearer(auto_error=False)
 
@@ -96,20 +99,65 @@ async def genie_chat(
     override_llm = getattr(request.app.state, "genie_llm", None)
 
     async def stream() -> AsyncGenerator[str, None]:
-        async with open_genie_mcp_client(request.app, raw_token) as mcp:
-            outcome = await run_genie_turn(
-                mcp=mcp,
-                user_message=payload.message or "yes",
-                profile=profile_dict,
-                usuals=usuals,
-                history=history,
-                pending_preview=pending_preview,
-                high_value_prompted=hv_prompted,
-                approve=payload.approve,
-                confirmation_id=payload.confirmation_id,
-                high_value_ack_code=payload.high_value_ack_code,
-                llm=override_llm,
+        yield _sse(
+            "step",
+            make_step(
+                actor="genie",
+                label="Checking menus & your safety rules",
+                detail=f"Applying {profile_dict['diet']} diet and allergen guardrails.",
+                status="ok",
+            ),
+        )
+        try:
+            async with open_genie_mcp_client(request.app, raw_token) as mcp:
+                outcome = await run_genie_turn(
+                    mcp=mcp,
+                    user_message=payload.message or "yes",
+                    profile=profile_dict,
+                    usuals=usuals,
+                    history=history,
+                    pending_preview=pending_preview,
+                    high_value_prompted=hv_prompted,
+                    approve=payload.approve,
+                    confirmation_id=payload.confirmation_id,
+                    high_value_ack_code=payload.high_value_ack_code,
+                    llm=override_llm,
+                )
+        except Exception as exc:
+            logger.exception("Genie turn failed")
+            err_msg = str(exc).lower()
+            if "429" in err_msg or "rate_limit" in err_msg or "rate limit" in err_msg:
+                friendly = (
+                    "Genie is a bit busy right now (AI rate limit reached). "
+                    "Please wait a few seconds and try again."
+                )
+            elif "401" in err_msg or "invalid_api_key" in err_msg or "authentication" in err_msg:
+                friendly = (
+                    "Genie couldn't connect to the AI provider. "
+                    "Please verify the LLM_API_KEY configuration."
+                )
+            else:
+                friendly = "Genie ran into a temporary hiccup while searching. Please try again."
+            yield _sse(
+                "step",
+                make_step(
+                    actor="genie",
+                    label="Temporary AI hiccup",
+                    detail=type(exc).__name__,
+                    status="error",
+                ),
             )
+            yield _sse("delta", {"text": friendly})
+            yield _sse(
+                "done",
+                {
+                    "conversation_id": conv_id,
+                    "tool_calls": 0,
+                    "prompt_tokens": 0,
+                    "completion_tokens": 0,
+                },
+            )
+            return
 
         # Persist updated conversation state
         new_history = history + [

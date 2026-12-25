@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   ChevronUp,
   Mic,
@@ -29,15 +29,10 @@ import { AppShell } from "@/components/AppShell";
 import { GenieFace, type GenieMood } from "@/components/GenieFace";
 import { ErrorBanner, SkeletonCard } from "@/components/Indicators";
 import { StatusTimeline } from "@/components/StatusTimeline";
-import { ApiError, api, streamGenieChat, streamOrderStatus } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import type { ApprovalRequiredPayload, CartView, GenieStep, Order } from "@/lib/types";
-
-interface ChatMsg {
-  id: string;
-  role: "user" | "assistant";
-  text: string;
-}
+import { useGenie } from "@/lib/genie-store";
+import type { CartView } from "@/lib/types";
 
 const QUICK_PROMPTS = [
   "Order something spicy under 300 in 30 mins",
@@ -47,19 +42,22 @@ const QUICK_PROMPTS = [
 
 export default function GeniePage() {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { user, isLoading } = useAuth();
+  const {
+    messages,
+    steps,
+    approval,
+    liveOrder,
+    streaming,
+    error,
+    voiceOutput,
+    setVoiceOutput,
+    setError,
+    sendMessage,
+  } = useGenie();
 
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMsg[]>([]);
-  const [steps, setSteps] = useState<GenieStep[]>([]);
-  const [approval, setApproval] = useState<ApprovalRequiredPayload | null>(null);
-  const [liveOrder, setLiveOrder] = useState<Order | null>(null);
   const [input, setInput] = useState("");
-  const [streaming, setStreaming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
-  const [voiceOutput, setVoiceOutput] = useState(false);
   const [activeSheet, setActiveSheet] = useState<"trace" | "cart" | null>(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -84,14 +82,6 @@ export default function GeniePage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [activeSheet]);
-
-  const speakText = (text: string) => {
-    if (!voiceOutput || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-IN";
-    window.speechSynthesis.speak(utter);
-  };
 
   const toggleVoiceInput = () => {
     if (typeof window === "undefined") return;
@@ -138,8 +128,7 @@ export default function GeniePage() {
       autoSentRef.current = true;
       sendMessage(initialQ.trim());
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user, sendMessage]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -151,17 +140,6 @@ export default function GeniePage() {
     enabled: Boolean(user),
   });
 
-  useEffect(() => {
-    if (!liveOrder || liveOrder.status === "DELIVERED" || liveOrder.status === "CANCELLED") {
-      return;
-    }
-    const ctrl = new AbortController();
-    streamOrderStatus(liveOrder.id, (updated) => setLiveOrder(updated), ctrl.signal).catch(
-      () => {}
-    );
-    return () => ctrl.abort();
-  }, [liveOrder?.id, liveOrder?.status]);
-
   const hasBlocked = steps.some((s) => s.status === "blocked");
   const mood: GenieMood = liveOrder
     ? "tracking"
@@ -172,67 +150,6 @@ export default function GeniePage() {
         : hasBlocked
           ? "blocked"
           : "checking";
-
-  const sendMessage = async (
-    text: string,
-    opts?: { approve?: boolean; confirmationId?: string; ackCode?: string | null }
-  ) => {
-    const trimmed = text.trim();
-    if (!trimmed && !opts?.approve) return;
-    setError(null);
-    setStreaming(true);
-    setLiveOrder(null);
-
-    const userMsgId = `u-${Date.now()}`;
-    const assistantMsgId = `a-${Date.now()}`;
-    setMessages((prev) => [
-      ...prev,
-      { id: userMsgId, role: "user", text: trimmed || "Yes, place order" },
-      { id: assistantMsgId, role: "assistant", text: "" },
-    ]);
-    if (!opts?.approve) {
-      setSteps([]);
-      setApproval(null);
-    }
-
-    let fullAssistantReply = "";
-    try {
-      await streamGenieChat(
-        {
-          message: trimmed || "yes",
-          conversation_id: conversationId,
-          approve: opts?.approve,
-          confirmation_id: opts?.confirmationId,
-          high_value_ack_code: opts?.ackCode,
-        },
-        {
-          onStep: (step) => setSteps((prev) => [...prev, step]),
-          onDelta: (chunk) => {
-            fullAssistantReply += chunk;
-            setMessages((prev) =>
-              prev.map((m) => (m.id === assistantMsgId ? { ...m, text: m.text + chunk } : m))
-            );
-          },
-          onCart: (freshCart) => queryClient.setQueryData(["cart"], freshCart),
-          onApprovalRequired: (payload) => setApproval(payload),
-          onOrder: (order) => {
-            setLiveOrder(order);
-            setApproval(null);
-            queryClient.invalidateQueries({ queryKey: ["orders"] });
-            queryClient.invalidateQueries({ queryKey: ["cart"] });
-          },
-          onDone: (done) => {
-            if (done.conversation_id) setConversationId(done.conversation_id);
-            if (fullAssistantReply.trim()) speakText(fullAssistantReply.trim());
-          },
-        }
-      );
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not reach Genie right now.");
-    } finally {
-      setStreaming(false);
-    }
-  };
 
   if (isLoading || !user) {
     return (

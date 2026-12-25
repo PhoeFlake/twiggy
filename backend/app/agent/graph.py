@@ -228,15 +228,15 @@ def _system_prompt(profile: dict[str, Any], usuals: list[dict[str, Any]]) -> str
     )
 
 
-def _create_default_llm() -> Any:
+def _create_default_llm(model_override: str | None = None) -> Any:
     settings = get_settings()
     return ChatOpenAI(
-        model=settings.llm_model,
+        model=model_override or settings.llm_model,
         api_key=settings.llm_api_key or "missing-key",
         base_url=settings.llm_base_url,
         temperature=0,
-        timeout=30,
-        max_retries=5,
+        timeout=20,
+        max_retries=1,
     )
 
 
@@ -519,7 +519,21 @@ async def run_genie_turn(
         }
 
     async def node_act(state: GenieState) -> GenieState:
-        response: AIMessage = await bound_llm.ainvoke(state["messages"])
+        nonlocal bound_llm
+        try:
+            response: AIMessage = await bound_llm.ainvoke(state["messages"])
+        except Exception as exc:
+            err_str = str(exc).lower()
+            # Automatic fallback if Render env still points at a deprecated Groq model
+            is_missing_model = (
+                "404" in err_str or "model_not_found" in err_str or "does not exist" in err_str
+            )
+            if llm is None and is_missing_model:
+                fallback_llm = _create_default_llm(model_override="openai/gpt-oss-20b")
+                bound_llm = fallback_llm.bind_tools(tool_schemas)
+                response = await bound_llm.ainvoke(state["messages"])
+            else:
+                raise
         usage = getattr(response, "usage_metadata", None) or {}
         p_tok = state.get("prompt_tokens", 0) + int(usage.get("input_tokens", 0))
         c_tok = state.get("completion_tokens", 0) + int(usage.get("output_tokens", 0))

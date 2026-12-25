@@ -32,7 +32,12 @@ export function AppShell({
   });
 
   const itemCount = cart?.items?.reduce((sum, i) => sum + i.quantity, 0) ?? 0;
-  const cityLabel = user?.profile?.city ? `Delivering to ${user.profile.city}` : "Delivering to Home";
+  const defaultAddr =
+    user?.addresses?.find((a) => a.id === user.profile?.default_address_id) ??
+    user?.addresses?.[0];
+  const addressLabel = defaultAddr?.label
+    ? `Delivering to ${defaultAddr.label}`
+    : "Delivering to Home";
 
   return (
     <div
@@ -67,7 +72,7 @@ export function AppShell({
             href="/location"
             className="max-w-[55%] truncate rounded-full bg-[#2A2118]/6 px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink)] hover:bg-[#2A2118]/10"
           >
-            {cityLabel}
+            {addressLabel}
           </Link>
         </header>
 
