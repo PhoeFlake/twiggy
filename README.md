@@ -21,9 +21,13 @@ Order food across 6 Indian cities (**Bengaluru, Mumbai, Delhi, Hyderabad, Chenna
 
 ## App Screenshots
 
-| Splash | Login | Home | Genie AI | Orders |
-| :---: | :---: | :---: | :---: | :---: |
-| ![Twiggy Splash](docs/screenshots/01-splash.png) | ![Twiggy Login](docs/screenshots/02-login.png) | ![Twiggy Home](docs/screenshots/03-home.png) | ![Twiggy Genie](docs/screenshots/04-genie.png) | ![Twiggy Orders](docs/screenshots/05-orders.png) |
+| Splash | Login | Home |
+| :---: | :---: | :---: |
+| ![Twiggy Splash](docs/screenshots/01-splash.png) | ![Twiggy Login](docs/screenshots/02-login.png) | ![Twiggy Home](docs/screenshots/03-home.png) |
+
+| Genie AI | Cart & Checkout | Orders |
+| :---: | :---: | :---: |
+| ![Twiggy Genie](docs/screenshots/04-genie.png) | ![Twiggy Cart](docs/screenshots/06-cart.png) | ![Twiggy Orders](docs/screenshots/05-orders.png) |
 
 ---
 
