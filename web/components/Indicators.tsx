@@ -28,25 +28,56 @@ export function VegDot({ vegType }: { vegType: "veg" | "egg" | "nonveg" }) {
   );
 }
 
+function ChiliIcon({ active }: { active: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className="h-3.5 w-3.5 shrink-0"
+      fill="none"
+      aria-hidden="true"
+    >
+      {/* Tiny green stem */}
+      <path
+        d="M11.6 2.2C12.3 2.5 12.8 3.2 12.7 4"
+        stroke={active ? "#2E7D32" : "#D4C4B2"}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      {/* Cute curved red chili body */}
+      <path
+        d="M12.2 4.3C10.5 4.2 9.1 5.1 8.1 6.7C7 8.4 5.5 10.1 2.7 11.4C2.1 11.7 2.2 12.5 2.9 12.7C6.8 13.7 10.6 11.9 12.4 8.5C13.3 6.8 13.4 4.4 12.2 4.3Z"
+        fill={active ? "#E03131" : "#E8D8C5"}
+      />
+      {active ? (
+        <path
+          d="M10.8 5.9C10.1 6.7 9.4 7.7 8.5 8.6"
+          stroke="#FFFFFF"
+          strokeWidth="1"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+      ) : null}
+    </svg>
+  );
+}
+
 export function SpiceDots({ level }: { level: number }) {
-  const dots = level <= 0 ? 0 : level <= 2 ? 1 : level <= 3 ? 2 : 3;
-  const label =
-    dots === 0 ? "Not spicy" : dots === 1 ? "Mild" : dots === 2 ? "Medium" : "Spicy";
+  const chilies = level <= 0 ? 0 : level <= 2 ? 1 : level <= 3 ? 2 : 3;
+  if (chilies === 0) {
+    return (
+      <span className="text-[10px] font-bold text-[var(--ink-2)]">Not spicy</span>
+    );
+  }
+  const label = chilies === 1 ? "Mild" : chilies === 2 ? "Medium" : "Spicy";
   return (
     <span
       className="inline-flex items-center gap-1"
-      aria-label={`Spice level: ${label} (${dots} of 3)`}
-      title={`Spice: ${label} (${dots}/3)`}
+      aria-label={`Spice level: ${label} (${chilies} of 3)`}
+      title={`Spice: ${label} (${chilies}/3)`}
     >
       <span className="inline-flex items-center gap-0.5">
         {[1, 2, 3].map((i) => (
-          <span
-            key={i}
-            style={{
-              backgroundColor: i <= dots ? "var(--spice)" : "#E8D8C5",
-            }}
-            className="h-2 w-2 rounded-full"
-          />
+          <ChiliIcon key={i} active={i <= chilies} />
         ))}
       </span>
       <span className="text-[10px] font-bold text-[var(--ink-2)]">{label}</span>
