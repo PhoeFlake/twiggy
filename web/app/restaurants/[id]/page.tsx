@@ -140,12 +140,44 @@ export default function RestaurantMenuPage() {
   }
 
   const { restaurant } = menu;
-  const filteredSafe = menu.safe_dishes.filter((d) => {
+  const rawFilteredSafe = menu.safe_dishes.filter((d) => {
     if (vegChip && d.veg_type !== "veg") return false;
     if (spicyChip && d.spice_level < 3) return false;
     if (under300 && d.price > 300) return false;
     return true;
   });
+
+  // Deduplicate repeated dataset variants (Regular/Large/Combo/Special) in UI,
+  // keeping any variant already in the cart, otherwise the lowest-priced option.
+  const baseDishName = (name: string) =>
+    name.replace(/\s*\((Regular|Large|Combo|Special)\)$/i, "").trim().toLowerCase();
+
+  const dedupedSafeMap = new Map<string, (typeof rawFilteredSafe)[number]>();
+  for (const dish of rawFilteredSafe) {
+    const key = baseDishName(dish.name);
+    const prev = dedupedSafeMap.get(key);
+    if (!prev) {
+      dedupedSafeMap.set(key, dish);
+    } else {
+      const dishInCart = (qtyByDish.get(dish.id) ?? 0) > 0;
+      const prevInCart = (qtyByDish.get(prev.id) ?? 0) > 0;
+      if (dishInCart && !prevInCart) {
+        dedupedSafeMap.set(key, dish);
+      } else if (!prevInCart && dish.price < prev.price) {
+        dedupedSafeMap.set(key, dish);
+      }
+    }
+  }
+  const filteredSafe = Array.from(dedupedSafeMap.values());
+
+  const dedupedUnavailableMap = new Map<string, (typeof menu.unavailable_for_you)[number]>();
+  for (const dish of menu.unavailable_for_you) {
+    const key = baseDishName(dish.name);
+    if (!dedupedUnavailableMap.has(key)) {
+      dedupedUnavailableMap.set(key, dish);
+    }
+  }
+  const dedupedUnavailable = Array.from(dedupedUnavailableMap.values());
 
   return (
     <AppShell>
@@ -305,12 +337,12 @@ export default function RestaurantMenuPage() {
       </section>
 
       {/* Unavailable / blocked dishes */}
-      {menu.unavailable_for_you.length > 0 ? (
+      {dedupedUnavailable.length > 0 ? (
         <section className="mt-6 space-y-3">
           <h2 className="text-sm font-extrabold text-[var(--coral-ink)]">
-            Not shown as safe ({menu.unavailable_for_you.length})
+            Not shown as safe ({dedupedUnavailable.length})
           </h2>
-          {menu.unavailable_for_you.map((dish) => (
+          {dedupedUnavailable.map((dish) => (
             <DishRow
               key={dish.id}
               dish={dish}

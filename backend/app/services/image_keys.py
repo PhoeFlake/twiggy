@@ -10,9 +10,21 @@ from __future__ import annotations
 import re
 
 DISH_KEYWORD_MAP: tuple[tuple[tuple[str, ...], str], ...] = (
+    # Specific dish photos (checked before broader cuisine/ingredient keywords)
+    (("vada pav",), "dish-vada-pav"),
+    (("lemon rice",), "dish-lemon-rice"),
+    (("jeera rice",), "dish-jeera-rice"),
+    (("paneer tikka salad",), "dish-paneer-tikka-salad"),
+    (("chilli paneer",), "dish-chilli-paneer"),
+    (("chettinad chicken",), "dish-chettinad-chicken"),
+    (("rogan josh",), "dish-rogan-josh"),
+    (("kathi roll",), "dish-chicken-kathi-roll"),
+    (("chole bhature",), "dish-chole-bhature"),
+    # General dish category photos
     (("biryani", "pulao"), "dish-biryani"),
     (("dosa", "uttapam"), "dish-masala-dosa"),
     (("idli", "vada", "pongal", "upma"), "dish-idli-vada"),
+    (("salad", "quinoa", "sprout"), "dish-salad-bowl"),
     (("paneer",), "dish-paneer-curry"),
     (
         ("butter chicken", "chicken tikka masala", "chicken curry", "kadai chicken"),
@@ -26,18 +38,17 @@ DISH_KEYWORD_MAP: tuple[tuple[tuple[str, ...], str], ...] = (
     (("manchurian", "chilli", "kung pao", "gobi"), "dish-manchurian"),
     (("momo", "dimsum", "dumpling", "spring roll"), "dish-momos"),
     (("chaat", "bhel", "sev puri", "pani puri", "dahi puri", "papdi"), "dish-chaat"),
-    (("samosa", "pakora", "vada pav", "kachori", "tikki"), "dish-samosa-snack"),
+    (("samosa", "pakora", "kachori", "tikki"), "dish-samosa-snack"),
     (("pav bhaji", "misal"), "dish-pav-bhaji"),
     (("prawn", "shrimp", "crab", "lobster", "calamari", "squid"), "dish-prawn-seafood"),
     (("fish", "pomfret", "surmai", "salmon"), "dish-fish-curry"),
     (("egg", "omelette", "bhurji", "shakshuka"), "dish-egg-curry"),
-    (("salad", "quinoa", "sprout"), "dish-salad-bowl"),
     (("bowl", "wrap", "grilled", "poke", "smoothie"), "dish-healthy-bowl"),
     (("gulab jamun", "rasgulla", "rasmalai", "jalebi"), "dish-gulab-jamun"),
     (("ice cream", "kulfi", "sundae", "gelato", "falooda"), "dish-ice-cream"),
     (("cake", "brownie", "pastry", "tiramisu", "mousse", "cheesecake"), "dish-cake-brownie"),
     (("halwa", "kheer", "payasam", "barfi", "ladoo", "mysore pak"), "dish-halwa-kheer"),
-    (("thali", "meal", "combo"), "dish-thali"),
+    (("thali", "meal"), "dish-thali"),
     (("soup", "manchow"), "dish-soup"),
     (("lassi", "chai", "coffee", "juice", "shake", "cooler", "soda"), "dish-beverage"),
 )
