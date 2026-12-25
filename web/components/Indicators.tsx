@@ -8,6 +8,7 @@
 
 import { AlertCircle } from "lucide-react";
 import { ImageSlot } from "./ImageSlot";
+import { TwiggyLoader } from "./TwiggyLoader";
 
 export function VegDot({ vegType }: { vegType: "veg" | "egg" | "nonveg" }) {
   const color = vegType === "veg" ? "var(--veg)" : "var(--nonveg)";
@@ -54,25 +55,7 @@ export function SpiceDots({ level }: { level: number }) {
 }
 
 export function SkeletonCard({ rows = 3 }: { rows?: number }) {
-  return (
-    <div className="space-y-3" aria-busy="true" aria-label="Loading">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div
-          key={i}
-          className="animate-pulse rounded-[20px] bg-white p-4 shadow-sm"
-        >
-          <div className="flex gap-3">
-            <div className="h-20 w-20 shrink-0 rounded-[16px] bg-[var(--peach)]/60" />
-            <div className="flex-1 space-y-2 py-1">
-              <div className="h-4 w-2/3 rounded-full bg-[var(--peach)]/80" />
-              <div className="h-3 w-1/2 rounded-full bg-[var(--peach)]/50" />
-              <div className="h-3 w-1/3 rounded-full bg-[var(--peach)]/40" />
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+  return <TwiggyLoader compact={rows <= 2} />;
 }
 
 export function EmptyState({
