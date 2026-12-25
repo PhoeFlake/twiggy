@@ -8,10 +8,10 @@
 
 import { HelpCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ImageSlot } from "@/components/ImageSlot";
 import { ErrorBanner } from "@/components/Indicators";
-import { ApiError, api } from "@/lib/api";
+import { API_BASE, ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { DietType } from "@/lib/types";
 
@@ -29,6 +29,11 @@ export default function LoginPage() {
   const [showDietInfo, setShowDietInfo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Pre-warm free-tier backend while user types credentials
+  useEffect(() => {
+    fetch(`${API_BASE}/health`).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

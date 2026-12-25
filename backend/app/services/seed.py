@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -115,7 +116,13 @@ def seed_database(db: Session, data_dir: Path = DEFAULT_DATA_DIR) -> tuple[int, 
 
 if __name__ == "__main__":
     with SessionLocal() as session:
-        r_count, d_count, f_count = seed_database(session)
-        print(
-            f"Seeded {r_count} restaurants ({f_count} flagged for injection) and {d_count} dishes."
-        )
+        existing_r = session.scalar(select(func.count(Restaurant.id))) or 0
+        existing_d = session.scalar(select(func.count(Dish.id))) or 0
+        if existing_r >= 120 and existing_d >= 3000:
+            print(f"Database already seeded ({existing_r} restaurants, {existing_d} dishes).")
+        else:
+            r_count, d_count, f_count = seed_database(session)
+            print(
+                f"Seeded {r_count} restaurants ({f_count} flagged for injection) "
+                f"and {d_count} dishes."
+            )
