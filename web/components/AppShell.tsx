@@ -68,12 +68,26 @@ export function AppShell({
               twiggy
             </span>
           </Link>
-          <Link
-            href="/location"
-            className="max-w-[55%] truncate rounded-full bg-[#2A2118]/6 px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink)] hover:bg-[#2A2118]/10"
-          >
-            {addressLabel}
-          </Link>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Link
+              href="/location"
+              className="max-w-[165px] truncate rounded-full bg-[#2A2118]/6 px-2.5 py-1 text-[10px] font-extrabold text-[var(--ink)] hover:bg-[#2A2118]/10"
+            >
+              {addressLabel}
+            </Link>
+            <Link
+              href="/cart"
+              aria-label={itemCount > 0 ? `View cart (${itemCount} items)` : "View cart"}
+              className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2A2118]/8 text-[var(--ink)] hover:bg-[#2A2118]/14"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              {itemCount > 0 ? (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--rust)] px-1 text-[9px] font-extrabold text-white">
+                  {itemCount}
+                </span>
+              ) : null}
+            </Link>
+          </div>
         </header>
 
         {fullHeightMobile ? (
