@@ -30,12 +30,8 @@ export function VegDot({ vegType }: { vegType: "veg" | "egg" | "nonveg" }) {
 
 export function SpiceDots({ level }: { level: number }) {
   const dots = level <= 0 ? 0 : level <= 2 ? 1 : level <= 3 ? 2 : 3;
-  if (dots === 0) {
-    return (
-      <span className="text-[11px] font-semibold text-[var(--ink-2)]">Mild</span>
-    );
-  }
-  const label = dots === 1 ? "Mild" : dots === 2 ? "Medium" : "Spicy";
+  const label =
+    dots === 0 ? "Not spicy" : dots === 1 ? "Mild" : dots === 2 ? "Medium" : "Spicy";
   return (
     <span
       className="inline-flex items-center gap-1"

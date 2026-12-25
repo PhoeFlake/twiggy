@@ -74,6 +74,9 @@ export function RestaurantCard({ restaurant }: { restaurant: RestaurantSummary }
   );
 }
 
+const DESSERT_NAME_RE =
+  /\b(rasmalai|gulab jamun|brownie|custard|chikki|ice cream|kheer|jalebi|halwa|cake|pastry|ladoo|barfi|kulfi|rabri|tiramisu|waffle|pancake|donut|mousse|pudding|payasam|mysore pak)\b/i;
+
 export function DishRow({
   dish,
   quantity,
@@ -87,6 +90,7 @@ export function DishRow({
   disabled?: boolean;
   blockedReason?: string;
 }) {
+  const isDessert = DESSERT_NAME_RE.test(dish.name);
   const allergenText =
     dish.allergens === null
       ? "Allergens unknown"
@@ -111,7 +115,7 @@ export function DishRow({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <VegDot vegType={dish.veg_type} />
-          <SpiceDots level={dish.spice_level} />
+          {!isDessert ? <SpiceDots level={dish.spice_level} /> : null}
           {dish.jain_friendly ? (
             <span className="rounded-full bg-[var(--sage-soft)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--ink)]">
               Jain
