@@ -7,7 +7,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ShoppingBag } from "lucide-react";
+import { Bell, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -32,12 +32,6 @@ export function AppShell({
   });
 
   const itemCount = cart?.items?.reduce((sum, i) => sum + i.quantity, 0) ?? 0;
-  const defaultAddr =
-    user?.addresses?.find((a) => a.id === user.profile?.default_address_id) ??
-    user?.addresses?.[0];
-  const addressLabel = defaultAddr?.label
-    ? `Delivering to ${defaultAddr.label}`
-    : "Delivering to Home";
 
   return (
     <div
@@ -49,45 +43,55 @@ export function AppShell({
     >
       <div
         className={`mx-auto w-full max-w-[480px] min-w-0 px-4 ${
-          fullHeightMobile ? "flex h-full flex-col pt-2.5" : "pt-3"
+          fullHeightMobile ? "flex h-full flex-col pt-2" : "pt-2.5"
         }`}
       >
-        {/* Subtle Twiggy Brand Header */}
+        {/* Consolidated Top Bar: Glossy 26px cloche + thicker Pacifico wordmark, single Bell on right */}
         <header
-          className={`flex shrink-0 items-center justify-between border-b border-[#2A2118]/10 pb-3 ${
-            fullHeightMobile ? "mb-2" : "mb-3.5"
+          className={`flex shrink-0 items-center justify-between ${
+            fullHeightMobile ? "mb-2 pb-1.5" : "mb-1.5 pb-1"
           }`}
         >
           <Link href="/" className="flex items-center gap-2">
-            <svg viewBox="0 0 28 24" className="h-5 w-6 shrink-0" fill="none" aria-hidden="true">
-              <circle cx="14" cy="4.5" r="2.2" fill="#F58A23" />
-              <path d="M3.5 17C3.5 11.2 8.2 7 14 7C19.8 7 24.5 11.2 24.5 17H3.5Z" fill="#F58A23" />
-              <rect x="2" y="17.8" width="24" height="2.6" rx="1.3" fill="#D4620A" />
+            <svg viewBox="0 0 32 24" className="h-[20px] w-[26px] shrink-0" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="hdr-cloche-dome" cx="35%" cy="22%" r="72%">
+                  <stop offset="0%" stopColor="#FFB15E" />
+                  <stop offset="50%" stopColor="#F58A23" />
+                  <stop offset="100%" stopColor="#D4620A" />
+                </radialGradient>
+                <linearGradient id="hdr-cloche-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#DE6D10" />
+                  <stop offset="48%" stopColor="#FFA648" />
+                  <stop offset="100%" stopColor="#C85806" />
+                </linearGradient>
+              </defs>
+              <circle cx="16" cy="4.2" r="2.6" fill="#F58A23" />
+              <circle cx="15.2" cy="3.4" r="0.9" fill="#FFFFFF" opacity="0.65" />
+              <path
+                d="M3.5 18C3.5 11.2 9 6.8 16 6.8C23 6.8 28.5 11.2 28.5 18H3.5Z"
+                fill="url(#hdr-cloche-dome)"
+              />
+              <path
+                d="M8.5 14.5C9.5 10.8 12.2 8.8 15.2 8.5C12.8 9.6 11 11.8 10.4 14.8Z"
+                fill="#FFFFFF"
+                opacity="0.5"
+              />
+              <rect x="2" y="17.8" width="28" height="3.2" rx="1.6" fill="url(#hdr-cloche-rim)" />
             </svg>
-            <span className="svg-script-wordmark text-[22px] leading-none tracking-wide text-[var(--ink)]">
+            <span className="pacifico-bold text-[22px] leading-none text-[var(--ink)]">
               twiggy
             </span>
           </Link>
-          <div className="flex min-w-0 items-center gap-2">
-            <Link
-              href="/location"
-              className="max-w-[190px] truncate rounded-full bg-[#2A2118]/7 px-3.5 py-1.5 text-[11px] font-extrabold text-[var(--ink)] hover:bg-[#2A2118]/12"
-            >
-              {addressLabel}
-            </Link>
-            <Link
-              href="/cart"
-              aria-label={itemCount > 0 ? `View cart (${itemCount} items)` : "View cart"}
-              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2A2118]/8 text-[var(--ink)] hover:bg-[#2A2118]/14"
-            >
-              <ShoppingBag className="h-4 w-4" />
-              {itemCount > 0 ? (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--rust)] px-1 text-[9px] font-extrabold text-white">
-                  {itemCount}
-                </span>
-              ) : null}
-            </Link>
-          </div>
+
+          <Link
+            href="/activity"
+            aria-label="Activity notifications"
+            className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#2A2118]/10 bg-white/90 text-[var(--ink)] shadow-xs transition-colors hover:bg-white"
+          >
+            <Bell className="h-4 w-4" strokeWidth={2.1} />
+            <span className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-[#F58A23] ring-2 ring-white" />
+          </Link>
         </header>
 
         {fullHeightMobile ? (

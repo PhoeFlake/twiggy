@@ -53,6 +53,12 @@ select {
   letter-spacing: 0.01em;
 }
 
+.pacifico-bold {
+  font-family: var(--font-pacifico), cursive;
+  -webkit-text-stroke: 0.45px #2A2118;
+  letter-spacing: 0.01em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

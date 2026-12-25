@@ -8,7 +8,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Bell, ChevronDown, MapPin, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ChevronDown, MapPin, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -80,46 +80,36 @@ export default function HomePage() {
 
   const activeAddress =
     user.addresses.find((a) => a.id === user.profile.default_address_id) || user.addresses[0];
+  const isVegProfile = user.profile.diet === "veg" || user.profile.diet === "jain";
 
   return (
     <AppShell>
-      {/* Top location bar + notification icon */}
-      <header className="flex items-center justify-between gap-2 py-1">
-        <Link
-          href="/location"
-          className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-full bg-white px-3.5 py-1.5 shadow-sm"
-        >
-          <MapPin className="h-4 w-4 shrink-0 text-[var(--rust)]" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1 text-xs font-extrabold text-[var(--ink)]">
-              <span className="truncate">{activeAddress?.label || "Home"}</span>
-              <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-            </div>
-            <p className="truncate text-[11px] text-[var(--ink-2)]">
-              {activeAddress?.line || user.profile.city}
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href="/activity"
-          aria-label="Activity history"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[var(--ink)] shadow-sm"
-        >
-          <Bell className="h-5 w-5" />
-        </Link>
-      </header>
+      {/* Borderless location strip directly on cream so Search stands out */}
+      <Link
+        href="/location"
+        className="flex w-full items-center gap-1.5 rounded-xl py-1 text-left transition-colors hover:bg-[#2A2118]/4"
+      >
+        <MapPin className="h-4 w-4 shrink-0 text-[#F58A23]" />
+        <span className="text-xs font-extrabold text-[var(--ink)]">
+          {activeAddress?.label || "Home"}
+        </span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--ink)]/70" />
+        <span className="text-xs text-[var(--ink)]/30">·</span>
+        <span className="truncate text-xs font-semibold text-[var(--ink)]/60">
+          {activeAddress?.line || user.profile.city}
+        </span>
+      </Link>
 
       {/* Bold editorial headline */}
-      <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-[var(--ink)]">
+      <h1 className="mt-2.5 text-[26px] font-extrabold leading-tight tracking-tight text-[var(--ink)]">
         Craving something <span className="text-[var(--orange-txt)]">spicy?</span>
       </h1>
 
-      {/* Search (opens Screen 13) + Filters */}
-      <div className="mt-3 flex gap-2">
+      {/* Elevated primary Search bar + Filters */}
+      <div className="mt-2.5 flex gap-2">
         <Link
           href="/search"
-          className="flex min-h-[46px] flex-1 items-center gap-2.5 rounded-full bg-white px-4 text-sm text-[var(--ink-2)] shadow-sm"
+          className="flex min-h-[46px] flex-1 items-center gap-2.5 rounded-full border border-[#2A2118]/10 bg-white px-4 text-sm text-[var(--ink-2)] shadow-sm"
         >
           <Search className="h-4 w-4 shrink-0 text-[var(--ink-2)]" />
           <span>Search biryani, dosa, paneer...</span>
@@ -133,28 +123,58 @@ export default function HomePage() {
         </Link>
       </div>
 
-      {/* Diet & safety chips */}
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+      {/* Semantic diet & safety chips (Green reserved strictly for Veg) */}
+      <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
         <button
           type="button"
           onClick={() => setVegOnly((v) => !v)}
-          className={`min-h-[38px] shrink-0 rounded-full px-4 text-xs font-extrabold ${
+          className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-extrabold transition-colors ${
             vegOnly
-              ? "bg-[var(--orange)] text-[var(--ink)]"
-              : "bg-[var(--peach)] text-[var(--ink)]"
+              ? "border-[#2E7D32]/35 bg-[#E2F4DC] text-[#1F5E24]"
+              : "border-transparent bg-[var(--peach)]/85 text-[var(--ink)]"
           }`}
         >
+          <span className="inline-flex h-2.5 w-2.5 items-center justify-center rounded-[3px] border border-[#2E7D32]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#2E7D32]" />
+          </span>
           Veg only
         </button>
+
         <Link
           href="/account"
-          className="flex min-h-[38px] shrink-0 items-center rounded-full bg-[var(--sage-soft)] px-4 text-xs font-extrabold text-[var(--ink)]"
+          className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-extrabold ${
+            isVegProfile
+              ? "border-[#2E7D32]/30 bg-[#E2F4DC] text-[#1F5E24]"
+              : "border-[#2A2118] bg-[#2A2118] text-[#FFF7EC]"
+          }`}
         >
-          Diet: {user.profile.diet}
+          <span
+            className={`inline-flex h-2.5 w-2.5 items-center justify-center rounded-[3px] border ${
+              isVegProfile ? "border-[#2E7D32]" : "border-[#F58A23]"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isVegProfile ? "bg-[#2E7D32]" : "bg-[#F58A23]"
+              }`}
+            />
+          </span>
+          {user.profile.diet === "nonveg"
+            ? "Non-veg"
+            : user.profile.diet === "veg"
+              ? "Veg"
+              : user.profile.diet === "jain"
+                ? "Jain"
+                : "Eggetarian"}
         </Link>
+
         <Link
           href="/account"
-          className="flex min-h-[38px] shrink-0 items-center rounded-full bg-[var(--peach)] px-4 text-xs font-extrabold text-[var(--ink)]"
+          className={`inline-flex min-h-[36px] shrink-0 items-center rounded-full border px-3.5 text-xs font-extrabold ${
+            user.profile.allergens.length > 0
+              ? "border-[#BE3F0B] bg-[#BE3F0B] text-white"
+              : "border-transparent bg-[var(--peach)]/85 text-[var(--ink)]"
+          }`}
         >
           {user.profile.allergens.length > 0
             ? `No ${user.profile.allergens.join(", ")}`
@@ -163,7 +183,7 @@ export default function HomePage() {
       </div>
 
       {/* Orange Hero Banner -> Ask Genie */}
-      <section className="mt-4 rounded-[22px] bg-[var(--orange)] p-5 text-[var(--ink)] shadow-sm">
+      <section className="mt-3 rounded-[22px] bg-[var(--orange)] p-4 text-[var(--ink)] shadow-sm">
         <div className="flex items-center justify-between gap-3">
           <div className="flex-1">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/40 px-2.5 py-0.5 text-[11px] font-extrabold">
