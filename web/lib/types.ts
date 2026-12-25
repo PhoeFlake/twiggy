@@ -249,3 +249,40 @@ export interface GroupOrderView {
     image_key: string;
   }[];
 }
+
+export interface SearchSuggestDish {
+  id: string;
+  name: string;
+  restaurant_id: string;
+  restaurant_name: string;
+  restaurant_is_open: boolean;
+  price: number;
+  veg_type: "veg" | "egg" | "nonveg";
+  image_key: string;
+  unsafe: boolean;
+  unsafe_reason: string;
+}
+
+export interface SearchSuggestRestaurant {
+  id: string;
+  name: string;
+  cuisine: string;
+  rating: number;
+  eta_minutes: number;
+  is_open: boolean;
+  image_key: string;
+}
+
+export interface SearchSuggestCuisine {
+  name: string;
+  restaurant_count: number;
+}
+
+export interface SearchSuggestResponse {
+  query: string;
+  recent: { query: string; type: string }[];
+  popular_cuisines: SearchSuggestCuisine[];
+  dishes: SearchSuggestDish[];
+  restaurants: SearchSuggestRestaurant[];
+  cuisines: SearchSuggestCuisine[];
+}

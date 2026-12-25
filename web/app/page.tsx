@@ -33,9 +33,15 @@ const CATEGORIES = [
 export default function HomePage() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
-  const [query, setQuery] = useState("");
   const [selectedCuisine, setSelectedCuisine] = useState<string | undefined>(undefined);
   const [vegOnly, setVegOnly] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const c = new URLSearchParams(window.location.search).get("cuisine");
+      if (c) setSelectedCuisine(c);
+    }
+  }, []);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -48,10 +54,9 @@ export default function HomePage() {
     isLoading: loadingRestaurants,
     error,
   } = useQuery({
-    queryKey: ["restaurants", user?.profile.city, query, selectedCuisine, vegOnly],
+    queryKey: ["restaurants", user?.profile.city, selectedCuisine, vegOnly],
     queryFn: () =>
       api.searchRestaurants({
-        q: query.trim() || undefined,
         cuisine: selectedCuisine,
         veg: vegOnly ? true : undefined,
         limit: 20,
@@ -110,18 +115,15 @@ export default function HomePage() {
         Craving something <span className="text-[var(--orange-txt)]">spicy?</span>
       </h1>
 
-      {/* Search + Filters */}
+      {/* Search (opens Screen 13) + Filters */}
       <div className="mt-3 flex gap-2">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-2)]" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search biryani, dosa, paneer..."
-            className="min-h-[46px] w-full rounded-full bg-white pl-10 pr-4 text-sm text-[var(--ink)] shadow-sm"
-          />
-        </div>
+        <Link
+          href="/search"
+          className="flex min-h-[46px] flex-1 items-center gap-2.5 rounded-full bg-white px-4 text-sm text-[var(--ink-2)] shadow-sm"
+        >
+          <Search className="h-4 w-4 shrink-0 text-[var(--ink-2)]" />
+          <span>Search biryani, dosa, paneer...</span>
+        </Link>
         <Link
           href="/filters"
           aria-label="Open filters"

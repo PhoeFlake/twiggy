@@ -20,6 +20,7 @@ from app.api.auth import router as auth_router
 from app.api.bonus import router as bonus_router
 from app.api.commerce import router as commerce_router
 from app.api.genie import router as genie_router
+from app.api.search import router as search_router
 from app.config import get_settings
 from app.db import SessionLocal
 from app.mcp import create_mcp_asgi_app
@@ -78,6 +79,7 @@ def create_app(session_factory: Callable[[], Session] = SessionLocal) -> FastAPI
     app.include_router(commerce_router, prefix="/api")
     app.include_router(genie_router, prefix="/api")
     app.include_router(bonus_router, prefix="/api")
+    app.include_router(search_router, prefix="/api")
     return app
 
 

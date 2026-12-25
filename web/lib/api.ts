@@ -18,6 +18,7 @@ import type {
   OrderPreviewResponse,
   Profile,
   SearchRestaurantsResponse,
+  SearchSuggestResponse,
   TimeSuggestionsResponse,
   User,
   UsualDish,
@@ -219,6 +220,26 @@ export const api = {
 
   mergeGroupOrder: (code: string) =>
     apiFetch<CartView>(`/api/groups/${code}/merge`, { method: "POST" }),
+
+  searchSuggest: (
+    q: string,
+    type?: "dish" | "restaurant" | "cuisine",
+    signal?: AbortSignal
+  ) => {
+    const qs = new URLSearchParams();
+    qs.set("q", q);
+    if (type) qs.set("type", type);
+    return apiFetch<SearchSuggestResponse>(`/api/search/suggest?${qs.toString()}`, { signal });
+  },
+
+  saveSearchHistory: (payload: {
+    query: string;
+    type: "dish" | "restaurant" | "cuisine" | "text";
+  }) =>
+    apiFetch<{ id: string; query: string; type: string }>("/api/search/history", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };
 
 export interface GenieStreamHandlers {

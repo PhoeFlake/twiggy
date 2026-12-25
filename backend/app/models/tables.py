@@ -326,3 +326,16 @@ class GroupOrderItem(Base):
 
     group: Mapped[GroupOrder] = relationship(back_populates="items")
     dish: Mapped[Dish] = relationship()
+
+
+class SearchHistory(Base):
+    __tablename__ = "search_history"
+    __table_args__ = (Index("ix_search_history_user_created", "user_id", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    query: Mapped[str] = mapped_column(String(160), nullable=False)
+    type: Mapped[str] = mapped_column(String(24), nullable=False, default="text")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)

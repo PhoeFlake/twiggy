@@ -30,6 +30,14 @@ export default function RestaurantMenuPage() {
   const [under300, setUnder300] = useState(false);
   const [cartError, setCartError] = useState<string | null>(null);
   const [replacePrompt, setReplacePrompt] = useState<{ dishId: string; qty: number } | null>(null);
+  const [highlightDishId, setHighlightDishId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const target = new URLSearchParams(window.location.search).get("dish");
+      if (target) setHighlightDishId(target);
+    }
+  }, []);
 
   useEffect(() => {
     if (!isLoading && !user) router.replace("/login");
@@ -40,6 +48,14 @@ export default function RestaurantMenuPage() {
     queryFn: () => api.getMenu(params.id),
     enabled: Boolean(user && params.id),
   });
+
+  useEffect(() => {
+    if (!highlightDishId || !menu) return;
+    const el = document.getElementById(`dish-${highlightDishId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [highlightDishId, menu]);
 
   const { data: cart } = useQuery({
     queryKey: ["cart"],
@@ -219,13 +235,22 @@ export default function RestaurantMenuPage() {
           />
         ) : (
           filteredSafe.map((dish) => (
-            <DishRow
+            <div
               key={dish.id}
-              dish={dish}
-              quantity={qtyByDish.get(dish.id) ?? 0}
-              disabled={!restaurant.is_open}
-              onSetQuantity={(q) => handleSetQty(dish.id, q)}
-            />
+              id={`dish-${dish.id}`}
+              className={
+                highlightDishId === dish.id
+                  ? "rounded-[20px] ring-2 ring-[var(--rust)] ring-offset-2 ring-offset-[var(--bg)]"
+                  : undefined
+              }
+            >
+              <DishRow
+                dish={dish}
+                quantity={qtyByDish.get(dish.id) ?? 0}
+                disabled={!restaurant.is_open}
+                onSetQuantity={(q) => handleSetQty(dish.id, q)}
+              />
+            </div>
           ))
         )}
       </section>

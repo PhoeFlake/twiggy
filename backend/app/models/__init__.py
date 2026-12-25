@@ -14,6 +14,7 @@ from app.models.tables import (
     OrderPreview,
     Profile,
     Restaurant,
+    SearchHistory,
     ToolCall,
     User,
 )
@@ -32,6 +33,7 @@ __all__ = [
     "OrderPreview",
     "Profile",
     "Restaurant",
+    "SearchHistory",
     "ToolCall",
     "User",
 ]

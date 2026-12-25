@@ -50,6 +50,7 @@ export default function GeniePage() {
   const [listening, setListening] = useState(false);
   const [voiceOutput, setVoiceOutput] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const autoSentRef = useRef(false);
 
   const speakText = (text: string) => {
     if (!voiceOutput || typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -96,6 +97,17 @@ export default function GeniePage() {
   useEffect(() => {
     if (!isLoading && !user) router.replace("/login");
   }, [user, isLoading, router]);
+
+  // Auto-send query handed off from Search "Ask Genie instead" (`/genie?q=...`)
+  useEffect(() => {
+    if (!user || autoSentRef.current || typeof window === "undefined") return;
+    const initialQ = new URLSearchParams(window.location.search).get("q");
+    if (initialQ && initialQ.trim()) {
+      autoSentRef.current = true;
+      sendMessage(initialQ.trim());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const { data: cart } = useQuery<CartView>({
     queryKey: ["cart"],
