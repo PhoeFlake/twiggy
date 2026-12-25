@@ -22,7 +22,8 @@ from app.config import get_settings
 from app.db import get_db
 from app.models import ApiToken, User
 
-_hasher = PasswordHasher()
+# OWASP-recommended fast Argon2id parameters (still verifies any existing hashes)
+_hasher = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 _bearer_scheme = HTTPBearer(auto_error=False)
 
 

@@ -138,7 +138,7 @@ export default function LoginPage() {
                     : "text-[var(--ink-2)]"
                 }`}
               >
-                {tab === "login" ? "Log in" : "Create account"}
+                {tab === "login" ? "Log in" : "Sign up"}
               </button>
             ))}
           </div>
@@ -258,8 +258,46 @@ export default function LoginPage() {
               disabled={busy}
               className="mt-2 min-h-[48px] w-full rounded-full bg-[var(--rust)] text-sm font-extrabold text-white transition-opacity disabled:opacity-50"
             >
-              {busy ? "Please wait..." : mode === "login" ? "Log in to Twiggy" : "Continue to profile"}
+              {busy
+                ? mode === "login"
+                  ? "Signing in..."
+                  : "Creating account..."
+                : mode === "login"
+                  ? "Log in to Twiggy"
+                  : "Sign up for Twiggy"}
             </button>
+
+            <p className="pt-1 text-center text-xs font-semibold text-[var(--ink-2)]">
+              {mode === "login" ? (
+                <>
+                  New to Twiggy?{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("signup");
+                      setError(null);
+                    }}
+                    className="font-extrabold text-[var(--rust)] underline underline-offset-2"
+                  >
+                    Sign up
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("login");
+                      setError(null);
+                    }}
+                    className="font-extrabold text-[var(--rust)] underline underline-offset-2"
+                  >
+                    Log in
+                  </button>
+                </>
+              )}
+            </p>
           </form>
         </section>
       </div>
