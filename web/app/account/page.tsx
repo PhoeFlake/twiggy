@@ -35,6 +35,15 @@ const COMMON_ALLERGENS = [
   "shellfish",
 ] as const;
 
+const INDIAN_PHONE_RE = /^(?:\+91[\s-]?)?[6-9]\d{9}$/;
+
+function isValidIndianPhone(raw: string): boolean {
+  const cleaned = raw.trim();
+  if (!cleaned) return true; // optional when blank
+  const compact = cleaned.replace(/[\s-]+/g, "");
+  return INDIAN_PHONE_RE.test(compact);
+}
+
 export default function AccountPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -77,6 +86,10 @@ export default function AccountPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidIndianPhone(phone)) {
+      setError("Enter a valid 10-digit Indian mobile number starting with 6–9.");
+      return;
+    }
     setSaving(true);
     setError(null);
     setSavedMsg(null);
@@ -253,11 +266,24 @@ export default function AccountPage() {
           </label>
           <input
             type="tel"
+            inputMode="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
+            pattern="^(\+91[\s-]?)?[6-9]\d{9}$"
+            title="Enter a valid 10-digit Indian mobile number starting with 6–9 (e.g. +91 98765 43210)"
             placeholder="+91 98765 43210"
-            className="mt-1.5 min-h-[44px] w-full rounded-[14px] border border-black/15 bg-[var(--bg)] px-4 text-sm font-semibold text-[var(--ink)]"
+            aria-invalid={phone.trim().length > 0 && !isValidIndianPhone(phone)}
+            className={`mt-1.5 min-h-[44px] w-full rounded-[14px] border bg-[var(--bg)] px-4 text-sm font-semibold text-[var(--ink)] ${
+              phone.trim().length > 0 && !isValidIndianPhone(phone)
+                ? "border-[var(--error)] focus:outline-[var(--error)]"
+                : "border-black/15"
+            }`}
           />
+          {phone.trim().length > 0 && !isValidIndianPhone(phone) ? (
+            <p className="mt-1 text-[11px] font-bold text-[var(--error)]">
+              Enter a valid 10-digit Indian mobile number starting with 6–9 (e.g. +91 98765 43210).
+            </p>
+          ) : null}
           <p className="mt-1.5 flex items-start gap-1.5 text-[11px] font-semibold leading-snug text-[var(--ink-2)]">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--veg)]" />
             <span>

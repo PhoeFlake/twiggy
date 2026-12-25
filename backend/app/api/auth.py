@@ -7,6 +7,7 @@ provisioning.
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import UTC, datetime
 from typing import Literal
@@ -131,6 +132,9 @@ class AuthResponse(BaseModel):
     user: UserOut
 
 
+_IN_PHONE_RE = re.compile(r"^(?:\+91[\s-]?)?[6-9]\d{9}$")
+
+
 class ProfileUpdateRequest(BaseModel):
     diet: Literal["veg", "jain", "eggetarian", "nonveg"] | None = None
     allergens: list[str] | None = None
@@ -138,6 +142,20 @@ class ProfileUpdateRequest(BaseModel):
     phone: str | None = Field(default=None, max_length=24)
     default_budget: int | None = Field(default=None, ge=50, le=50000)
     default_address_id: str | None = None
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        cleaned = v.strip()
+        if not cleaned:
+            return None
+        compact = re.sub(r"[\s-]+", "", cleaned)
+        if not _IN_PHONE_RE.match(compact):
+            raise ValueError("Enter a valid 10-digit Indian mobile number starting with 6–9.")
+        digits = compact[-10:]
+        return f"+91 {digits[:5]} {digits[5:]}"
 
     @field_validator("city")
     @classmethod
