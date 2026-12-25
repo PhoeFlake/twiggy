@@ -481,17 +481,6 @@ export function TwiggySplash({ onComplete }: TwiggySplashProps) {
         >
           Freshly delivered, right on cue.
         </p>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            finish();
-          }}
-          className="absolute bottom-8 rounded-full px-4 py-2 text-xs font-semibold text-[#2A2118]/45 hover:text-[#2A2118]"
-        >
-          Tap anywhere to continue
-        </button>
       </div>
     </main>
   );

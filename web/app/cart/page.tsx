@@ -8,7 +8,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, Clock, Minus, Plus, ShieldAlert } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, Minus, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -85,6 +85,23 @@ export default function CartPage() {
     return () => window.clearInterval(id);
   }, [preview]);
 
+  const [clearing, setClearing] = useState(false);
+
+  const handleClearCart = async () => {
+    setError(null);
+    setClearing(true);
+    try {
+      const updated = await api.clearCart();
+      queryClient.setQueryData(["cart"], updated);
+      setPreview(null);
+      setHvConfirmed(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not empty cart.");
+    } finally {
+      setClearing(false);
+    }
+  };
+
   const handleQty = async (dishId: string, quantity: number) => {
     setError(null);
     try {
@@ -141,14 +158,27 @@ export default function CartPage() {
 
   return (
     <AppShell hideCartBar>
-      <header className="flex items-center gap-3 py-2">
-        <Link
-          href="/"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
-        <h1 className="text-xl font-extrabold text-[var(--ink)]">Your cart</h1>
+      <header className="flex items-center justify-between gap-3 py-2">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <h1 className="text-xl font-extrabold text-[var(--ink)]">Your cart</h1>
+        </div>
+        {cart && cart.items.length > 0 ? (
+          <button
+            type="button"
+            disabled={clearing}
+            onClick={handleClearCart}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[var(--coral)]/45 px-3.5 text-xs font-extrabold text-[var(--coral-ink)] transition-opacity disabled:opacity-50"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            {clearing ? "Clearing..." : "Empty cart"}
+          </button>
+        ) : null}
       </header>
 
       {!cart || cart.items.length === 0 ? (

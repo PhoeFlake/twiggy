@@ -194,7 +194,7 @@ export default function HomePage() {
               Tell Genie what you want in plain words.
             </h2>
             <p className="mt-1 text-xs font-semibold text-[var(--ink)]/85">
-              “Spicy veg under ₹300 in 30 mins, no peanuts” — checked in code.
+              “Spicy veg under ₹300 in 30 mins, no peanuts”
             </p>
             <Link
               href="/genie"
