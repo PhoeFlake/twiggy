@@ -21,14 +21,41 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const CACHED_USER_KEY = "twiggy_cached_user";
+
+function readCachedUser(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(CACHED_USER_KEY);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUser(user: User | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (user) {
+      localStorage.setItem(CACHED_USER_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(CACHED_USER_KEY);
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 function AuthProviderInner({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(null);
+  const [cachedUser, setCachedUser] = useState<User | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    setToken(getStoredToken());
+    const stored = getStoredToken();
+    setToken(stored);
+    setCachedUser(stored ? readCachedUser() : null);
     setHydrated(true);
   }, []);
 
@@ -37,16 +64,23 @@ function AuthProviderInner({ children }: { children: React.ReactNode }) {
     queryFn: async () => {
       if (!token) return null;
       try {
-        return await api.getMe();
+        const fresh = await api.getMe();
+        writeCachedUser(fresh);
+        setCachedUser(fresh);
+        return fresh;
       } catch (err) {
         if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
           setStoredToken(null);
+          writeCachedUser(null);
+          setCachedUser(null);
           setToken(null);
           return null;
         }
         throw err;
       }
     },
+    initialData: cachedUser ?? undefined,
+    initialDataUpdatedAt: 0,
     enabled: hydrated,
     retry: (failureCount, err) => {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
@@ -59,6 +93,8 @@ function AuthProviderInner({ children }: { children: React.ReactNode }) {
 
   const setSession = (newToken: string, newUser: User) => {
     setStoredToken(newToken);
+    writeCachedUser(newUser);
+    setCachedUser(newUser);
     setToken(newToken);
     queryClient.setQueryData(["me", newToken], newUser);
   };
@@ -70,6 +106,8 @@ function AuthProviderInner({ children }: { children: React.ReactNode }) {
       // ignore if token already expired
     }
     setStoredToken(null);
+    writeCachedUser(null);
+    setCachedUser(null);
     setToken(null);
     queryClient.clear();
   };
@@ -81,9 +119,9 @@ function AuthProviderInner({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user,
+        user: user ?? cachedUser,
         token,
-        isLoading: !hydrated || isLoading,
+        isLoading: !hydrated || (!cachedUser && isLoading),
         setSession,
         logout,
         refreshUser,
