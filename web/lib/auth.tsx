@@ -8,7 +8,7 @@
 
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { api, getStoredToken, setStoredToken } from "./api";
+import { ApiError, api, getStoredToken, setStoredToken } from "./api";
 import type { User } from "./types";
 
 interface AuthContextValue {
@@ -38,14 +38,23 @@ function AuthProviderInner({ children }: { children: React.ReactNode }) {
       if (!token) return null;
       try {
         return await api.getMe();
-      } catch {
-        setStoredToken(null);
-        setToken(null);
-        return null;
+      } catch (err) {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          setStoredToken(null);
+          setToken(null);
+          return null;
+        }
+        throw err;
       }
     },
     enabled: hydrated,
-    retry: false,
+    retry: (failureCount, err) => {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        return false;
+      }
+      return failureCount < 4;
+    },
+    retryDelay: (attempt) => Math.min(1500 * 2 ** attempt, 8000),
   });
 
   const setSession = (newToken: string, newUser: User) => {

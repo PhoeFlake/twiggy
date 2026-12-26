@@ -28,7 +28,7 @@ export default function LoginPage() {
 
   const [showSplash, setShowSplash] = useState(true);
   const [step, setStep] = useState<AuthStep>("choose");
-  const [googleOAuthReady, setGoogleOAuthReady] = useState(false);
+  const [googleOAuthReady, setGoogleOAuthReady] = useState<boolean | null>(null);
 
   const [email, setEmail] = useState("");
   const [googleEmail, setGoogleEmail] = useState("");
@@ -110,14 +110,34 @@ export default function LoginPage() {
     setPassword("");
   };
 
-  const handleGoogleClick = () => {
+  const handleGoogleClick = async () => {
     setError(null);
-    if (googleOAuthReady) {
+    if (googleOAuthReady === true) {
       window.location.href = `${API_BASE}/api/auth/google/start`;
       return;
     }
-    setGoogleEmail("");
-    setStep("google-id");
+    if (googleOAuthReady === false) {
+      setGoogleEmail("");
+      setStep("google-id");
+      return;
+    }
+    // Status still loading or backend waking up: check once, default to real OAuth redirect
+    setBusy(true);
+    try {
+      const res = await api.googleOAuthStatus();
+      setGoogleOAuthReady(Boolean(res.configured));
+      if (res.configured) {
+        window.location.href = `${API_BASE}/api/auth/google/start`;
+        return;
+      }
+      setGoogleEmail("");
+      setStep("google-id");
+    } catch {
+      // Backend briefly waking up — send directly to the OAuth start route instead of email fallback
+      window.location.href = `${API_BASE}/api/auth/google/start`;
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleEmailContinue = async (e: React.FormEvent) => {
